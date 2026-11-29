@@ -31,7 +31,8 @@ import java.util.function.DoubleConsumer;
 /** RIMVISUALS menu: tabs, search, module cards with settings, color editor, profiles. */
 public class ClickGui extends Screen {
     private final Screen parentScreen;
-    private static final String[] TABS = {"Visuals", "HUD", "Utilities", "Profiles", "Keybinds", "Friends", "Markers"};
+    private static final String[] TABS = {"All", "Visual", "Interface", "Utilities", "Servers", "Sound", "Profiles", "Keybinds", "Friends", "Markers"};
+    private static final int T_PROFILES = 6, T_KEYS = 7, T_FRIENDS = 8, T_MARKS = 9;
     private static final int NONE = Integer.MIN_VALUE;
 
     private static final class Hit {
@@ -86,9 +87,9 @@ public class ClickGui extends Screen {
         profileName.filter = ch -> ch < 128 && (Character.isLetterOrDigit(ch) || ch == '_' || ch == '-');
     }
 
-    public void editHud(xyz.rimvisuals.core.HudModule m){tab=1;selected=m;colorOpen.add(m.accentColor);detailScroll=0;}
+    public void editHud(xyz.rimvisuals.core.HudModule m){tab=ModuleTabs.INTERFACE;selected=m;colorOpen.add(m.accentColor);detailScroll=0;}
     @Override public void close(){closing=true;}
-    public void showHelperForTest(){tab=2;selected=Modules.FT_HELPER;}
+    public void showHelperForTest(){tab=ModuleTabs.SERVERS;selected=Modules.FT_HELPER;}
     public void showCategoryForTest(int index){tab=0;selected=index==4?Modules.VIEWMODEL:null;}
     @Override public boolean shouldPause() { return false; }
     @Override public void removed() { Modules.save(); }
@@ -194,7 +195,7 @@ public class ClickGui extends Screen {
         int searchW=Math.min(160,Math.max(70,ww-sideW-220));
         drawInput(c,search,bx-78-searchW,wy+10,searchW,24);
 
-        String[] icons={"V","H","U","P","K","F","M"};
+        String[] icons={"A","V","I","U","S","♪","P","K","F","M"};
         int navStep=Math.max(19,Math.min(34,(wh-112)/TABS.length));
         int th=Math.min(28,navStep-3),ty=wy+53;
         float sel=tabPos.to(tab,14f);
@@ -223,7 +224,7 @@ public class ClickGui extends Screen {
         c.enableScissor(cx,ctop,cx+cw,cbot);
 
         detailVisible=false;
-        if (tab == 3) profilesTab(c, mx, my);
+        if (tab == T_PROFILES) profilesTab(c, mx, my);
         else renderModuleBrowser(c,mx,my,scroll);
         int total = cy - (ctop - scroll);
         maxScroll = Math.max(0, total - (cbot - ctop));
@@ -245,17 +246,13 @@ public class ClickGui extends Screen {
     private void toggleSidebar(){sidebarCompact=!sidebarCompact;Modules.UI.compactSidebar.value=sidebarCompact;}
 
     private void selectTab(int index) {
-        if(index==4){client.setScreen(new KeybindManagerScreen(this));return;}
-        if(index==5){client.setScreen(new FriendsScreen(this));return;}
-        if(index==6){client.setScreen(new LocalDataScreen(this,true));return;}
+        if(index==T_KEYS){client.setScreen(new KeybindManagerScreen(this));return;}
+        if(index==T_FRIENDS){client.setScreen(new FriendsScreen(this));return;}
+        if(index==T_MARKS){client.setScreen(new LocalDataScreen(this,true));return;}
         tab=index;targetScroll=0;scrollA.value=0;selected=null;search.text="";filterKey="";
     }
 
-    private boolean categoryMatches(Module m) {
-        if(tab==1)return m.category==Module.Category.HUD;
-        if(tab==2)return m.category==Module.Category.INTERFACE||m.category==Module.Category.OPTIMIZATION||m.category==Module.Category.UTILITIES;
-        return m.category==Module.Category.VISUALS||m.category==Module.Category.VIEWMODEL||m.category==Module.Category.SWING||m.category==Module.Category.SHADER_HANDS;
-    }
+    private boolean categoryMatches(Module m) { return ModuleTabs.matches(tab, m); }
 
     private void renderModuleBrowser(DrawContext c,double mx,double my,int scroll) {
         String q=search.text.trim().toLowerCase(Locale.ROOT),key=tab+":"+q;
