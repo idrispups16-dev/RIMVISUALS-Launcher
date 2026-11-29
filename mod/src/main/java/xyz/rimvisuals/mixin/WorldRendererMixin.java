@@ -18,6 +18,7 @@ public class WorldRendererMixin {
         Modules.VISUAL_HITBOX.draw(matrices,queue,renderStates.cameraRenderState.pos);
         Modules.CHINA_HAT.draw(matrices,queue,renderStates.cameraRenderState.pos);
         Modules.BLOCK_OVERLAY.draw(matrices,queue,renderStates.cameraRenderState.pos);
+        xyz.rimvisuals.core.KillScenes.draw(matrices,queue,renderStates.cameraRenderState.pos);
         Modules.ANCHOR_FADE.render(matrices, queue, renderStates.cameraRenderState.pos);
     }
 }
