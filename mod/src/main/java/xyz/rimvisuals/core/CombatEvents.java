@@ -109,14 +109,20 @@ public final class CombatEvents {
         killHandled = true;
         long t0 = PerformanceMonitor.begin();
         var k = Modules.KILL_EFFECTS;
+        if (k.figureMode()) {                      // the scene owns its position, so the entity leaving the world cannot cut it short
+            KillScenes.spawn(t.getX(), t.getY(), t.getZ(), k.sceneColor(), false);
+            PerformanceMonitor.end("Kill Effects", t0);
+            return;
+        }
         Fx.burst(t.getX(), t.getY() + t.getHeight() * .5, t.getZ(), k.color.rgb, (int) k.count.value, (float) k.size.value, k.spread.value);
         PerformanceMonitor.end("Kill Effects", t0);
     }
 
     public static void tick(MinecraftClient mc) {
         int world=System.identityHashCode(mc.world);
-        if(world!=worldIdentity||mc.world==null||mc.player==null){lastTarget=null;lastHitNanos=0;killHandled=true;health.clear();seen.clear();worldIdentity=world;if(mc.world==null||mc.player==null)return;}
+        if(world!=worldIdentity||mc.world==null||mc.player==null){KillScenes.clear();lastTarget=null;lastHitNanos=0;killHandled=true;health.clear();seen.clear();worldIdentity=world;if(mc.world==null||mc.player==null)return;}
         if(Modules.PERFORMANCE.effectLimit()==0){health.clear();return;}
+        Modules.KILL_EFFECTS.poll(mc);
         killCheck();
         var dp = Modules.DAMAGE_PARTICLES;
         if (!dp.isActive() || dp.source.index!=1 || mc.world == null || mc.player == null) { health.clear(); return; }

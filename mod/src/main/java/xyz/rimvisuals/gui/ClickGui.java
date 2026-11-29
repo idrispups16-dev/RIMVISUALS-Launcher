@@ -50,7 +50,9 @@ public class ClickGui extends Screen {
     private final Set<Setting> colorOpen = Collections.newSetFromMap(new IdentityHashMap<>());
     private final Map<Setting.Text, TextInput> ruleInputs = new IdentityHashMap<>();
     private final Map<Setting.Color, TextInput> hexInputs = new IdentityHashMap<>();
-    private final Anim open = new Anim(0), tabPos = new Anim(0), scrollA = new Anim(0);
+    private final xyz.rimvisuals.anim.Transition openT = xyz.rimvisuals.anim.GuiMotion.create();
+    private long lastNs = System.nanoTime();
+    private final Anim tabPos = new Anim(0), scrollA = new Anim(0);
     private final TextInput search = new TextInput("Search...", 24);
     private final TextInput profileName = new TextInput("Profile name", 20);
     private Module selected;
@@ -143,12 +145,17 @@ public class ClickGui extends Screen {
     @Override
     public void render(DrawContext c, int mouseX, int mouseY, float delta) {
         if(Boolean.getBoolean("rimvisuals.smoke"))xyz.rimvisuals.SmokeTest.frames++;
-        fade = Math.max(0.001f, open.to(closing?0f:1f, 13f));
-        if(closing&&fade<.025f){client.setScreen(parentScreen);return;}
+        long nowNs = System.nanoTime();
+        float dt = Math.min(.05f, (nowNs - lastNs) / 1e9f) * (float) Math.max(.1, Modules.UI.animSpeed());
+        lastNs = nowNs;
+        openT.set(!closing);                                   // a second Shift press flips direction from the current progress
+        if (Modules.PERFORMANCE.reducedMotion.value) openT.snap(!closing); else openT.advance(dt);
+        fade = Math.max(0.001f, openT.opacity());
+        if(closing&&openT.settled()){client.setScreen(parentScreen);return;}
         mob = RimPlatform.mobile();
         s = (float) Modules.UI.guiScale.value;
         s = Math.max(0.45f, Math.min(s, Math.min(width / 640f, height / 400f)));
-        s *= .94f+.06f*fade;
+        s *= openT.scale();
         vw = Math.round(width / s);
         vh = Math.round(height / s);
         double mx = mouseX / s, my = mouseY / s;
@@ -167,7 +174,7 @@ public class ClickGui extends Screen {
         ww = Math.min(vw - (mob ? 8 : 24), (int)Modules.UI.panelWidth.value);
         wh = Math.min(vh - (mob ? 8 : 24), (int)Modules.UI.panelHeight.value);
         wx = (vw - ww) / 2;
-        wy = (vh - wh) / 2 + Math.round((1f - fade) * 12);
+        wy = (vh - wh) / 2 + Math.round(openT.offsetY());
 
         // Soft charcoal frame and quiet dividers, with the accent reserved for active controls.
         Gfx.roundBorder(c,wx,wy,ww,wh,12,f(0xf2181818),f(0xff353535));
@@ -646,7 +653,7 @@ public class ClickGui extends Screen {
     public boolean keyPressed(KeyInput input) {
         int keyCode=input.key();
         var menuKey=net.minecraft.client.util.InputUtil.fromTranslationKey(xyz.rimvisuals.RimVisualsClient.menuKey.getBoundKeyTranslationKey());
-        if(focus==null&&menuKey.getCategory()==net.minecraft.client.util.InputUtil.Type.KEYSYM&&menuKey.getCode()==keyCode){close();return true;}
+        if(focus==null&&menuKey.getCategory()==net.minecraft.client.util.InputUtil.Type.KEYSYM&&menuKey.getCode()==keyCode){if(closing)closing=false;else close();return true;}
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) { close(); return true; }
         if (focus != null) {
             if (keyCode == GLFW.GLFW_KEY_BACKSPACE) { focus.backspace(); return true; }
