@@ -1,0 +1,33 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const {readHurtCamera,writeHurtCamera} = require("../outputs/RIMVISUALS-Interface/game-options.cjs");
+
+(async () => {
+  const dir = await fs.mkdtemp(path.resolve("work/fx039-options-"));
+  const file = path.join(dir,"options.txt");
+  const source = "\uFEFFversion:4671\r\nlang:ru_ru\r\ndamageTiltStrength:1.0\r\nbobView:true\r\n";
+  await fs.writeFile(file,source);
+  const original = await readHurtCamera(file);
+  assert.equal(original.value,100);
+  await assert.rejects(writeHurtCamera(file,original.token,0,() => false),/Закрой Minecraft/);
+  await assert.rejects(writeHurtCamera(file,original.token,101,() => true),/0 до 100/);
+  assert.equal(await fs.readFile(file,"utf8"),source);
+  const next = await writeHurtCamera(file,original.token,35,() => true);
+  const edited = source.replace("damageTiltStrength:1.0","damageTiltStrength:0.35");
+  assert.equal(await fs.readFile(file,"utf8"),edited);
+  assert.equal((await readHurtCamera(file)).token,next.token);
+  assert.equal((await readHurtCamera(file)).value,35);
+  await assert.rejects(writeHurtCamera(file,original.token,100,() => true),/Minecraft изменил настройки/);
+  const zero = await writeHurtCamera(file,next.token,0,() => true);
+  assert.equal(zero.value,0);
+  const restored = await writeHurtCamera(file,zero.token,100,() => true);
+  assert.equal(restored.token,original.token);
+  assert.equal(await fs.readFile(file,"utf8"),source);
+  assert.deepEqual(await fs.readdir(dir),["options.txt"]);
+  await fs.writeFile(file,source.replace("version:4671","version:4670"));
+  await assert.rejects(readHurtCamera(file),/Minecraft Java 1.21.11/);
+  await fs.writeFile(file,source + "damageTiltStrength:0.4\r\n");
+  await assert.rejects(readHurtCamera(file),/не удалось прочитать/);
+  console.log("PASS: vanilla Hurt Camera read, save, restore, stale file rejection and byte preservation.");
+})().catch(error => { console.error(error); process.exitCode = 1; });

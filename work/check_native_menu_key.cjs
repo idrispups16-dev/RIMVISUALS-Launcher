@@ -1,0 +1,32 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const os = require("node:os");
+const path = require("node:path");
+const {test} = require("node:test");
+const {readNativeMenuKey,writeNativeMenuKey} = require("../outputs/RIMVISUALS-Interface/game-options.cjs");
+
+test("releases Right Shift for ClickGUI and preserves other Minecraft bindings", async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(),"rim-native-menu-"));
+  const file = path.join(dir,"options.txt");
+  const original = "\uFEFFversion:4671\r\nkey_key.sneak:key.keyboard.left.shift\r\nkey_key.quickActions:key.keyboard.right.shift\r\nkey_key.chat:key.keyboard.t\r\nkey_key.debug.showChunkBorders:key.keyboard.g\r\n";
+  await fs.writeFile(file,original);
+  const read = await readNativeMenuKey(file);
+  assert.deepEqual(read.binding,{key:"key.keyboard.right.shift",rightShift:true,conflicts:[]});
+  await assert.rejects(writeNativeMenuKey(file,read.token,"worldMenu",() => false),/Закрой Minecraft/);
+  await assert.rejects(writeNativeMenuKey(file,read.token,"attack",() => true),/быстрых действий/i);
+  const saved = await writeNativeMenuKey(file,read.token,"worldMenu",() => true);
+  assert.deepEqual(saved.binding,{key:"key.keyboard.g",rightShift:false,conflicts:[]});
+  assert.equal(await fs.readFile(file,"utf8"),original.replace("key.keyboard.right.shift\r\n","key.keyboard.g\r\n"));
+  await assert.rejects(writeNativeMenuKey(file,read.token,"worldMenu",() => true),/изменил настройки/);
+  assert.deepEqual(await fs.readdir(dir),["options.txt"]);
+  await fs.writeFile(file,original.replace("left.shift","g"));
+  const conflict = await readNativeMenuKey(file);
+  await assert.rejects(writeNativeMenuKey(file,conflict.token,"worldMenu",() => true),/уже назначена/);
+  const custom = original.replace("key_key.quickActions:key.keyboard.right.shift","key_key.quickActions:key.keyboard.h");
+  await fs.writeFile(file,custom);
+  const unchanged = await readNativeMenuKey(file);
+  await writeNativeMenuKey(file,unchanged.token,"worldMenu",() => true);
+  assert.equal(await fs.readFile(file,"utf8"),custom);
+  await fs.writeFile(file,original + "key_key.quickActions:key.keyboard.h\r\n");
+  await assert.rejects(readNativeMenuKey(file),/быстрых действий/i);
+});

@@ -1,0 +1,70 @@
+.rim-inventory-hud {
+  position: absolute;
+  z-index: 2;
+  right: 16px;
+  bottom: 8%;
+  width: min(408px, calc(100% - 32px));
+  padding: 8px;
+  box-sizing: border-box;
+  border: 1px solid #ffffff29;
+  border-radius: 8px;
+  background: #111416ef;
+  color: #f0f1ef;
+  font: 11px / 1.25 Inter, "Segoe UI", sans-serif;
+  pointer-events: none;
+}
+
+.rim-inventory-hud[hidden], .rim-inventory-grid[hidden] { display: none; }
+
+.rim-inventory-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 1px 1px 7px;
+}
+
+.rim-inventory-heading { font-weight: 650; }
+.rim-inventory-occupancy { color: #bbc9c2; font-variant-numeric: tabular-nums; }
+
+.rim-inventory-grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.rim-inventory-hotbar { border-top: 1px solid #ffffff24; margin-top: 6px; padding-top: 6px; }
+
+.rim-inventory-cell {
+  position: relative;
+  min-width: 0;
+  height: 34px;
+  box-sizing: border-box;
+  border: 1px solid #ffffff16;
+  border-radius: 3px;
+  background: #181e20;
+}
+
+.rim-inventory-cell[data-filled] { background: #24302d; border-color: #bacfc259; }
+
+.rim-inventory-label {
+  display: -webkit-box;
+  margin: 2px 3px 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: #e4ece8;
+  font-size: 8px;
+  line-height: 1.08;
+}
+
+.rim-inventory-count {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  color: #bbdfce;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 680;
+}

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RIMVISUALS</title>
+  <link rel="stylesheet" href="interface.css">
+  <link rel="stylesheet" href="player-hud.css">
+  <link rel="stylesheet" href="inventory-hud.css">
+  <link rel="stylesheet" href="target-hud.css">
+  <script src="scenery.js" defer></script>
+  <script src="effects.js" defer></script>
+  <script src="hud.js" defer></script>
+  <script src="player-hud.js" defer></script>
+  <script src="inventory-hud.js" defer></script>
+  <script src="target-hud.js" defer></script>
+  <script src="server-hud.js" defer></script>
+  <script src="preferences.js" defer></script>
+  <script src="game-settings.js" defer></script>
+  <script src="world-tuning-schema.js" defer></script>
+  <script src="world-tuning.js" defer></script>
+  <script src="resource-presets.js" defer></script>
+  <script src="jarvis.js" defer></script>
+  <script src="interface.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <button class="brand" id="brand" type="button" aria-label="На главную">
+      <span class="monogram" aria-hidden="true">R</span><span>RIM<span class="brand-soft">VISUALS</span></span>
+    </button>
+    <nav class="top-nav" aria-label="Разделы">
+      <button type="button" data-view="home" aria-current="page">Главная</button>
+      <button type="button" data-view="visuals">Модули</button>
+      <button type="button" id="open-jarvis">Помощник</button>
+      <button type="button" data-view="skin">Скин</button>
+    </nav>
+    <div class="session" id="session"><i aria-hidden="true"></i><span>Сессия не подключена</span></div>
+  </header>
+
+  <main>
+    <section id="home" class="home" aria-label="Loader">
+      <div class="hero-art" aria-hidden="true"><canvas id="character"></canvas></div>
+      <div class="hero-content" id="loader-controls">
+        <div id="game-label" class="game-label"><span class="block-mark" aria-hidden="true"></span>MINECRAFT JAVA EDITION</div>
+        <h1 id="home-title">RIMVISUALS</h1>
+        <p id="home-description">Выбери запущенную игру или открой демо, чтобы настроить визуалы.</p>
+        <label class="game-select">
+          <span>Игра</span>
+          <select id="game-select" aria-label="Игровая сессия"></select>
+        </label>
+        <div class="hero-actions">
+          <button id="connect" type="button" class="primary">CONNECT <span aria-hidden="true">↗</span></button>
+          <button id="open-demo" type="button" class="secondary">Открыть демо</button>
+        </div>
+        <button id="native-menu-key" type="button" class="quiet" hidden>Устранить конфликт Right Shift</button>
+        <button id="show-game-menu" type="button" class="quiet" hidden>Показать ClickGUI в игре</button>
+        <button id="disconnect" type="button" class="quiet" hidden>Отключить оверлей</button>
+        <p id="message" class="message" role="status" aria-live="polite"></p>
+      </div>
+      <div class="hero-content" id="skin-controls" hidden>
+        <h1>Скин</h1>
+        <p>Загрузи PNG 64 × 64 или 64 × 32 для персонажа в Loader.</p>
+        <div class="hero-actions skin-actions">
+          <button id="choose-skin" class="primary" type="button">Выбрать PNG</button>
+          <button id="reset-skin" class="secondary" type="button" disabled>Сбросить</button>
+          <input type="file" id="skin-file" accept="image/png,.png" hidden>
+        </div>
+        <label class="skin-shape" hidden><input id="slim-skin" type="checkbox"> Тонкие руки</label>
+        <p id="skin-status" class="message" role="status"></p>
+      </div>
+      <div class="hero-caption"><span class="caption-line"></span><span id="skin-label">Демонстрационный персонаж</span></div>
+    </section>
+
+    <section id="visuals" class="studio" aria-label="Визуалы" hidden>
+      <div id="stage" class="stage">
+        <canvas id="courtyard" aria-hidden="true"></canvas>
+        <canvas id="effects" aria-hidden="true"></canvas>
+        <div id="hud" class="hud" aria-hidden="true"></div>
+        <div class="stage-label"><span class="live-dot"></span><span id="stage-label">Демо эффектов</span></div>
+      </div>
+      <div class="gui-shade" id="gui-shade" aria-hidden="true"></div>
+      <div class="gui-wrap">
+        <section class="gui" id="gui" aria-label="ClickGUI" aria-hidden="true" inert>
+          <header class="gui-header">
+            <span class="gui-brand"><span class="small-mark">R</span> ClickGUI</span>
+            <div class="gui-actions">
+              <span id="game-status" role="status" hidden></span>
+              <button class="secondary" id="sync-game" type="button" hidden>Связать с миром</button>
+              <button class="icon-button" id="close-gui" type="button" aria-label="Закрыть ClickGUI">×</button>
+            </div>
+          </header>
+          <div class="gui-body">
+            <nav class="categories" aria-label="Категории визуалов">
+              <span class="rail-label">МОДУЛИ</span>
+              <button data-category="all" type="button">Все</button>
+              <button data-category="visuals" type="button" aria-current="true">Визуал</button>
+              <button data-category="interface" type="button">Интерфейс</button>
+              <button data-category="utility" type="button">Утилиты</button>
+              <button data-category="servers" type="button">Серверы</button>
+              <button data-category="sound" type="button">Звук</button>
+              <span class="rail-label rail-divider">ПРОФИЛЬ</span>
+              <button data-category="favorites" type="button">Избранное</button>
+              <button data-category="assistant" type="button">RIM Jarvis</button>
+              <button data-category="profiles" type="button">Конфиги</button>
+              <button data-category="themes" type="button">Темы</button>
+            </nav>
+            <div class="catalog">
+              <div class="catalog-head"><div class="catalog-title"><h2 id="category-name">Визуал</h2><span id="catalog-count" class="catalog-count"></span></div><label id="catalog-search" class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Поиск модулей" aria-label="Поиск по модулям"></label></div>
+              <ul class="module-list" id="module-list"></ul>
+              <div class="tools-panel" id="tools-panel" hidden></div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer class="studio-footer">
+        <button class="secondary key-button" id="toggle-gui" aria-controls="gui" aria-expanded="false" type="button"><kbd>R Shift</kbd> <span>Открыть ClickGUI</span></button>
+        <button class="primary play-button" id="play-effect" type="button"><span aria-hidden="true">▶</span> Показать эффект</button>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

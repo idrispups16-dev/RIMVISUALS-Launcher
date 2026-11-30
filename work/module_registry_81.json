@@ -1,0 +1,326 @@
+[
+  [
+    "FRIENDS",
+    "Friends & Markers"
+  ],
+  [
+    "INFO",
+    "Info HUD"
+  ],
+  [
+    "WATERMARK",
+    "Watermark"
+  ],
+  [
+    "PULSE",
+    "Pulse Glow"
+  ],
+  [
+    "PARTICLES",
+    "Particle Effects"
+  ],
+  [
+    "UI",
+    "Interface"
+  ],
+  [
+    "PERFORMANCE",
+    "Performance"
+  ],
+  [
+    "VIEWMODEL",
+    "Viewmodel Editor"
+  ],
+  [
+    "SWING",
+    "Swing Animations"
+  ],
+  [
+    "HAND_LIGHTING",
+    "Hand Lighting"
+  ],
+  [
+    "CRYSTAL_SCALE",
+    "Crystal Scale"
+  ],
+  [
+    "CRYSTAL_FADE",
+    "Crystal Fade"
+  ],
+  [
+    "TOTEM_SCALE",
+    "Totem Scale"
+  ],
+  [
+    "HIT_COLOR",
+    "Hit Color"
+  ],
+  [
+    "HIT_PARTICLES",
+    "Hit Particles"
+  ],
+  [
+    "CRIT_PARTICLES",
+    "Critical Particles"
+  ],
+  [
+    "DAMAGE_PARTICLES",
+    "Damage Particles"
+  ],
+  [
+    "PEARL_TRAILS",
+    "Pearl Trails"
+  ],
+  [
+    "PROJECTILE_TRAILS",
+    "Projectile Trails"
+  ],
+  [
+    "SWORD_TRAILS",
+    "Sword Trails"
+  ],
+  [
+    "SHARPNESS_PARTICLES",
+    "Sharpness Particles"
+  ],
+  [
+    "INVENTORY_HUD",
+    "Inventory HUD"
+  ],
+  [
+    "HIT_MARKER",
+    "Hit Marker"
+  ],
+  [
+    "KILL_EFFECTS",
+    "Kill Effects"
+  ],
+  [
+    "DAMAGE_TINT",
+    "Damage Tint"
+  ],
+  [
+    "CPS_HUD",
+    "CPS"
+  ],
+  [
+    "KEYSTROKES_HUD",
+    "Keystrokes"
+  ],
+  [
+    "POTION_HUD",
+    "Potion HUD"
+  ],
+  [
+    "SPEED_HUD",
+    "Speed (BPS)"
+  ],
+  [
+    "SESSION_HUD",
+    "Session Info"
+  ],
+  [
+    "HAND_COLOR",
+    "Hand Color"
+  ],
+  [
+    "CUSTOM_FOG",
+    "Custom Fog"
+  ],
+  [
+    "HAND_GLOW",
+    "Hand Glow"
+  ],
+  [
+    "WATER_COLOR",
+    "Water Color"
+  ],
+  [
+    "LAVA_COLOR",
+    "Lava Color"
+  ],
+  [
+    "WEATHER_COLOR",
+    "Weather Color"
+  ],
+  [
+    "BIOME_COLORS",
+    "Biome Colors"
+  ],
+  [
+    "ENTITY_OUTLINE",
+    "Entity Outline"
+  ],
+  [
+    "TARGET_HIGHLIGHT",
+    "Target Highlight"
+  ],
+  [
+    "TOTEM_FADE",
+    "Totem Fade"
+  ],
+  [
+    "ANCHOR_FADE",
+    "Anchor Fade / Scale"
+  ],
+  [
+    "EXPLOSION_EFFECTS",
+    "Explosion Effects"
+  ],
+  [
+    "COOLDOWNS_HUD",
+    "Cooldowns"
+  ],
+  [
+    "NOTIFICATIONS",
+    "Notifications"
+  ],
+  [
+    "FULLBRIGHT",
+    "Fullbright"
+  ],
+  [
+    "NIGHT_VISION_FADE",
+    "Night Vision Fade"
+  ],
+  [
+    "GOLDEN_APPLE_GLOW",
+    "Golden Apple Glow"
+  ],
+  [
+    "CUSTOM_SKY",
+    "Custom Sky"
+  ],
+  [
+    "HURT_CAMERA",
+    "Hurt Camera"
+  ],
+  [
+    "ARMOR_HUD",
+    "Armor HUD"
+  ],
+  [
+    "TARGET_HUD",
+    "Target HUD"
+  ],
+  [
+    "PERFORMANCE_HUD",
+    "Performance Monitor"
+  ],
+  [
+    "LOCAL_MARKS",
+    "Local Markers"
+  ],
+  [
+    "TOTEM_BAR",
+    "Totem Bar"
+  ],
+  [
+    "SATURATION_HUD",
+    "Saturation HUD"
+  ],
+  [
+    "LOW_HP_HUD",
+    "Low HP"
+  ],
+  [
+    "TNT_TIMER",
+    "TNT Timer"
+  ],
+  [
+    "ZOOM",
+    "Zoom"
+  ],
+  [
+    "CROSSHAIR",
+    "Crosshair"
+  ],
+  [
+    "ASPECT_RATIO",
+    "Aspect Ratio"
+  ],
+  [
+    "ATMOSPHERE",
+    "Atmosphere"
+  ],
+  [
+    "ITEM_PHYSICS",
+    "Item Physics (visual)"
+  ],
+  [
+    "CHINA_HAT",
+    "China Hat"
+  ],
+  [
+    "BLOCK_OVERLAY",
+    "Block Overlay"
+  ],
+  [
+    "SOUND_CONTROLLER",
+    "Sound Controller"
+  ],
+  [
+    "SHULKER_PREVIEW",
+    "Shulker Preview"
+  ],
+  [
+    "HOTKEYS_HUD",
+    "Assigned Keys HUD"
+  ],
+  [
+    "COMPASS_HUD",
+    "Compass HUD"
+  ],
+  [
+    "VISUAL_HITBOX",
+    "Visual Hitbox"
+  ],
+  [
+    "HW_HELPER",
+    "HolyWorld Helper"
+  ],
+  [
+    "FT_HELPER",
+    "FunTime Helper"
+  ],
+  [
+    "HW_HELPER_HUD",
+    "HolyWorld Helper HUD"
+  ],
+  [
+    "FT_HELPER_HUD",
+    "FunTime Helper HUD"
+  ],
+  [
+    "HW_EVENTS",
+    "HolyWorld Events"
+  ],
+  [
+    "FT_EVENTS",
+    "FunTime Events"
+  ],
+  [
+    "HW_COOLDOWNS",
+    "HolyWorld Cooldowns"
+  ],
+  [
+    "FT_COOLDOWNS",
+    "FunTime Cooldowns"
+  ],
+  [
+    "HW_REGIONS",
+    "HolyWorld Regions"
+  ],
+  [
+    "FT_REGIONS",
+    "FunTime Regions"
+  ],
+  [
+    "HW_NOTICES",
+    "HolyWorld Notifications"
+  ],
+  [
+    "FT_NOTICES",
+    "FunTime Notifications"
+  ]
+]

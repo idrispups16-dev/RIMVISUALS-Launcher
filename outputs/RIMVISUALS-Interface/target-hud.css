@@ -1,0 +1,34 @@
+.rim-target-hud {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 14%;
+  transform: translateX(-50%);
+  width: min(252px, calc(100% - 28px));
+  padding: 8px 10px;
+  box-sizing: border-box;
+  border: 1px solid #ffffff29;
+  border-radius: 7px;
+  background: #111416ef;
+  color: #f0f1ef;
+  font: 11px / 1.3 Inter, "Segoe UI", sans-serif;
+  pointer-events: none;
+}
+
+.rim-target-hud[hidden] { display: none; }
+
+.rim-target-header, .rim-target-footer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rim-target-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rim-target-health { flex: none; color: #c6e8da; font-variant-numeric: tabular-nums; }
+
+.rim-target-meter { height: 4px; margin: 6px 0; border-radius: 2px; overflow: hidden; background: #333e3c; }
+.rim-target-fill { display: block; height: 100%; border-radius: inherit; background: #a1d8bf; }
+.rim-target-footer { color: #c1cbc5; font-size: 10px; font-variant-numeric: tabular-nums; }
+.rim-target-distance { flex: none; }
+.rim-target-coords { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

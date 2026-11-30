@@ -1,0 +1,154 @@
+.rim-player-hud {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  pointer-events: none;
+}
+
+.rim-player-rail {
+  --rim-player-top: 100px;
+  position: absolute;
+  z-index: 2;
+  inset: var(--rim-player-top) auto 14px 14px;
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: calc(100% - 28px);
+}
+
+.live-overlay .rim-player-rail { --rim-player-top: 50px; }
+
+.rim-player-panel {
+  --rim-player-accent: var(--panel-accent, #bad0c6);
+  flex: none;
+  width: 12em;
+  padding: .48em .62em;
+  border: 1px solid #ffffff26;
+  border-radius: 6px;
+  background: #111416e8;
+  color: #f0f1ef;
+  font: calc(11px * var(--rim-player-scale, 1))/1.34 Inter, "Segoe UI", sans-serif;
+}
+
+.rim-player-muted { color: #c7ccc8; }
+.rim-player-number { color: var(--rim-player-accent); font-variant-numeric: tabular-nums; font-weight: 720; }
+
+.rim-player-panel[data-player-hud="cps-hud"],
+.rim-player-panel[data-player-hud="session-hud"] {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .5em;
+}
+
+.rim-player-cps-cell { display: inline-flex; align-items: baseline; gap: .35em; }
+.rim-player-cps-cell .rim-player-number { min-width: 1.25em; font-size: 1.15em; }
+
+.rim-player-keys {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: .25em;
+}
+
+.rim-player-key,
+.rim-player-shortcut {
+  border: 1px solid #ffffff22;
+  border-radius: 3px;
+  background: #24292a;
+  color: #f0f1ef;
+  font: 650 .92em/1.2 Inter, "Segoe UI", sans-serif;
+}
+
+.rim-player-key {
+  display: grid;
+  place-items: center;
+  min-height: 1.85em;
+}
+
+.rim-player-key.is-pressed {
+  border-color: var(--rim-player-accent);
+  background: var(--rim-player-accent);
+  color: #101516;
+}
+
+.rim-player-key[data-key="w"] { grid-area: 1 / 3 / auto / span 2; }
+.rim-player-key[data-key="a"] { grid-area: 2 / 1 / auto / span 2; }
+.rim-player-key[data-key="s"] { grid-area: 2 / 3 / auto / span 2; }
+.rim-player-key[data-key="d"] { grid-area: 2 / 5 / auto / span 2; }
+.rim-player-key[data-key="space"] { grid-area: 3 / 1 / auto / span 4; }
+.rim-player-key[data-key="shift"] { grid-area: 3 / 5 / auto / span 2; }
+.rim-player-key[data-key="left"] { grid-area: 4 / 1 / auto / span 3; }
+.rim-player-key[data-key="right"] { grid-area: 4 / 4 / auto / span 3; }
+
+.rim-player-binding {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4em;
+}
+
+.rim-player-binding + .rim-player-binding { margin-top: .32em; }
+
+.rim-player-binding .rim-player-muted,
+.rim-player-shortcut {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rim-player-shortcut { max-width: 64%; padding: .16em .35em; }
+
+.rim-player-fps-main {
+  display: flex;
+  align-items: baseline;
+  gap: .4em;
+}
+
+.rim-player-fps-main .rim-player-number { font-size: 1.42em; }
+
+.rim-player-fps-chart {
+  display: flex;
+  align-items: end;
+  gap: 1px;
+  height: 1.72em;
+  margin: .25em 0 .38em;
+  border-bottom: 1px solid #ffffff27;
+}
+
+.rim-player-fps-bar {
+  flex: 1;
+  height: var(--rim-player-fps-level, 0%);
+  background: var(--rim-player-accent);
+  opacity: .52;
+}
+
+.rim-player-fps-bar.is-sample { min-height: 1px; }
+.rim-player-fps-bar:last-child { opacity: 1; }
+.rim-player-fps-details { display: flex; justify-content: space-between; gap: .35em; }
+.rim-player-fps-stat { display: grid; font-size: .86em; }
+.rim-player-process-details {
+  display: flex;
+  justify-content: space-between;
+  gap: .35em;
+  margin-top: .45em;
+  padding-top: .45em;
+  border-top: 1px solid #ffffff27;
+  white-space: nowrap;
+}
+
+.rim-player-aspect {
+  --rim-player-ratio: 2.333333333;
+  --rim-player-bar-x: max(0px, calc((100cqw - 100cqh * var(--rim-player-ratio)) / 2));
+  --rim-player-bar-y: max(0px, calc((100cqh - 100cqw / var(--rim-player-ratio)) / 2));
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.rim-player-aspect-edge { position: absolute; background: #000; }
+.rim-player-aspect-edge[data-edge="top"] { inset: 0 0 auto; height: var(--rim-player-bar-y); }
+.rim-player-aspect-edge[data-edge="bottom"] { inset: auto 0 0; height: var(--rim-player-bar-y); }
+.rim-player-aspect-edge[data-edge="left"] { inset: 0 auto 0 0; width: var(--rim-player-bar-x); }
+.rim-player-aspect-edge[data-edge="right"] { inset: 0 0 0 auto; width: var(--rim-player-bar-x); }
