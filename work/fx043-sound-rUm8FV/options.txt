@@ -1,0 +1,8 @@
+﻿version:4671
+lang:ru_ru
+soundCategory_master:1.0
+soundCategory_music:0.333
+soundCategory_hostile:0.8
+soundCategory_ui:0.91
+bobView:true
+soundCategory_music:0.6

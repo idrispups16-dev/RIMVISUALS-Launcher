@@ -6,7 +6,7 @@ import json
 import sys
 import time
 
-from minecraft_detect import is_java_image, parse_title, shift_decision
+from minecraft_detect import is_game_class, is_java_image, parse_title, shift_decision
 
 
 user32 = c.WinDLL("user32", use_last_error=True)
@@ -73,7 +73,7 @@ def game_details(hwnd):
         return None
     class_name = c.create_unicode_buffer(64)
     window_class(hwnd, class_name, len(class_name))
-    if not class_name.value.startswith("GLFW"):
+    if not is_game_class(class_name.value):
         return None
     pid = window_pid(hwnd)
     image = process_image(pid)

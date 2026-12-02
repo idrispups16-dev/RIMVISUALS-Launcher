@@ -123,8 +123,22 @@ async function start() {
   let performanceWanted = false;
   let performanceSource = null;
   let performanceFeed;
-  const gameDir = process.env.RIMVISUALS_GAME_DIR;
+  const defaultGameDir = process.env.RIMVISUALS_GAME_DIR;
   const explicitGameDir = process.env.RIMVISUALS_EXPLICIT_GAME_DIR === "1";
+  // The profile folder of the selected game comes from its own command line unless --game-dir was given.
+  let detectedDir = null;
+  const gameDirNow = () => explicitGameDir ? defaultGameDir : detectedDir || defaultGameDir;
+  function detectProfile(game) {
+    detectedDir = null;
+    execFile(python,[path.join(__dirname,"game_info.py"),String(game.pid)],{windowsHide:true,timeout:4000},(error,out) => {
+      let info = null;
+      try { info = JSON.parse(out); } catch {}
+      if (selected !== game.id || selectedPid !== game.pid) return;
+      detectedDir = info?.gameDir ?? null;
+      trace("profile", {pid:game.pid, gameDir:detectedDir, version:info?.version ?? null, error:error?.message ?? null});
+      syncServerWatch();
+    });
+  }
   const handle = overlay.getNativeWindowHandle().readBigUInt64LE().toString();
 
   function syncPlayerSession() {
@@ -181,7 +195,7 @@ async function start() {
   function syncServerWatch() {
     const multiplayer = sessions.filter(candidate => candidate.version === "1.21.11" && !candidate.singleplayer && candidate.profile);
     const game = multiplayer.length === 1 && multiplayer[0].id === selected ? multiplayer[0] : null;
-    const next = explicitGameDir && gameDir && game && Object.values(serverRules).some(rule => rule.enabled)
+    const next = (explicitGameDir || detectedDir) && gameDirNow() && game && Object.values(serverRules).some(rule => rule.enabled)
       ? `${game.id}:${JSON.stringify(serverRules)}` : null;
     if (next === serverKey) return;
     stopServerWatch();
@@ -190,7 +204,7 @@ async function start() {
     const generation = serverGeneration;
     const valid = () => serverGeneration === generation && !overlay.isDestroyed();
     const { watchServerLog } = require("./server-log.cjs");
-    watchServerLog({path:path.join(gameDir,"logs","latest.log"), rules:serverRules, valid,
+    watchServerLog({path:path.join(gameDirNow(),"logs","latest.log"), rules:serverRules, valid,
       onUpdate: state => { if (valid()) overlay.webContents.send("rim-server-state", state); },
       onError: () => { if (valid()) overlay.webContents.send("rim-server-state", null); },
     }).then(stop => {
@@ -272,7 +286,7 @@ async function start() {
           selection = null;
           const {canceled,filePaths} = await dialog.showOpenDialog(loader, {
             title:"Выбрать файл настроек Minecraft 1.21.11",
-            defaultPath:gameDir ? path.join(gameDir,"options.txt") : undefined,
+            defaultPath:gameDirNow() ? path.join(gameDirNow(),"options.txt") : undefined,
             filters:[{name:"Параметры Minecraft",extensions:["txt"]}], properties:["openFile"],
           });
           if (canceled) return {cancelled:true};
@@ -320,7 +334,7 @@ async function start() {
       const bytes = Buffer.from(result.zip,"base64");
       if (bytes.length < 22 || bytes.subarray(0,4).toString("hex") !== "504b0304") throw new Error("Invalid ZIP output");
       const datapack = result.kind === "datapack";
-      const defaultPath = gameDir ? path.join(gameDir,datapack ? "saves" : "resourcepacks",result.filename) : result.filename;
+      const defaultPath = gameDirNow() ? path.join(gameDirNow(),datapack ? "saves" : "resourcepacks",result.filename) : result.filename;
       const {canceled, filePath} = await dialog.showSaveDialog(parent, {
         title:datapack ? "Сохранить в папку datapacks выбранного мира" : "Сохранить ресурс-пак RIMVISUALS",
         defaultPath, filters:[{name:"Архив ZIP",extensions:["zip"]}],
@@ -500,7 +514,7 @@ async function start() {
   const selectedGame = () => sessions.find(game => game.id === selected && game.pid === selectedPid);
   function syncGameScope() {
     const game = selectedGame();
-    const value = game ? {id:game.id,version:game.version,world:Boolean(gameDir && supportsWorld(game))} : null;
+    const value = game ? {id:game.id,version:game.version,world:Boolean(gameDirNow() && supportsWorld(game))} : null;
     const key = JSON.stringify(value);
     if (key === lastGameScope || overlay.isDestroyed()) return;
     lastGameScope = key;
@@ -510,6 +524,7 @@ async function start() {
     if (selected !== game.id || selectedPid !== game.pid) resetGameVisuals();
     selected = game.id;
     selectedPid = game.pid;
+    detectProfile(game);
     syncGameScope();
     syncPlayerSession();
     syncFps();
@@ -557,7 +572,7 @@ async function start() {
 
   function enterCommand(id, value) {
     return new Promise((resolve, reject) => {
-      const child = spawn(python, [path.join(__dirname, "game_input.py"), id, String(value), gameDir], {
+      const child = spawn(python, [path.join(__dirname, "game_input.py"), id, String(value), gameDirNow()], {
         windowsHide:true, stdio:["ignore", "ignore", "pipe"], timeout:3000,
       });
       let details = "";
@@ -570,7 +585,7 @@ async function start() {
 
   ipcMain.handle("rim-game-settings", async (event, value) => {
     const game = sessions.find(candidate => candidate.id === selected);
-    if (event.sender !== overlay.webContents || !opened || bridgeBusy || !gameDir || !supportsWorld(game) || !state?.active || state.id !== selected) {
+    if (event.sender !== overlay.webContents || !opened || bridgeBusy || !gameDirNow() || !supportsWorld(game) || !state?.active || state.id !== selected) {
       return {error:"Открой ClickGUI в выбранном одиночном мире Minecraft 1.21.11."};
     }
     if (!Number.isInteger(value) || value < 0 || (value >= gameSettings.ambienceBase && !gameSettings.ambienceChange(value) &&
@@ -581,7 +596,7 @@ async function start() {
     const id = selected;
     const pid = selectedPid;
     let inputStarted = false;
-    const logPath = path.join(gameDir,"logs","latest.log");
+    const logPath = path.join(gameDirNow(),"logs","latest.log");
     const valid = () => selected === id && selectedGame()?.pid === pid && selectedGame()?.singleplayer && !overlay.isDestroyed();
     try {
       if (!stopVisualLog) {

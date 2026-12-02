@@ -1,7 +1,7 @@
 import sys, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "outputs" / "RIMVISUALS-Interface"))
-from minecraft_detect import is_java_image, parse_title, release_parts, session_changes, shift_decision, should_toggle
+from minecraft_detect import is_game_class, is_java_image, parse_command_line, parse_title, release_parts, session_changes, shift_decision, should_toggle
 
 
 class Titles(unittest.TestCase):
@@ -42,6 +42,19 @@ class Shift(unittest.TestCase):
         self.assertFalse(should_toggle(True, False, False, True))  # other window
         self.assertFalse(should_toggle(True, False, True, False))  # chat/inventory: cursor shown
         self.assertFalse(should_toggle(False, False, True, True))
+
+
+class Profile(unittest.TestCase):
+    def test_command_line(self):
+        cmd = r'"C:\Java\bin\javaw.exe" -Xmx4G --username Rim --version 1.21.11 --gameDir "D:\My Games\mc inst\.minecraft" --assetsDir x'
+        self.assertEqual(parse_command_line(cmd), {"version": "1.21.11", "gameDir": r"D:\My Games\mc inst\.minecraft"})
+        self.assertEqual(parse_command_line("java --gameDir=C:\\a")["gameDir"], "C:\\a")
+        self.assertEqual(parse_command_line(""), {})
+
+    def test_window_classes(self):
+        for name in ("GLFW30", "LWJGL", "SunAwtFrame"):
+            self.assertTrue(is_game_class(name))
+        self.assertFalse(is_game_class("Notepad"))
 
 
 class Decision(unittest.TestCase):

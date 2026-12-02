@@ -25,6 +25,11 @@ def parse_title(title):
             "singleplayer": bool(SINGLEPLAYER.fullmatch(profile))}
 
 
+def is_game_class(name):
+    """GLFW (1.13+), LWJGL (up to 1.12) and AWT frames (legacy/launcher wrappers)."""
+    return name.startswith(("GLFW", "LWJGL", "SunAwt"))
+
+
 def is_java_image(path):
     """True when a process image looks like a Java runtime (or is unknown)."""
     if not path:
@@ -81,3 +86,34 @@ def session_changes(previous, current):
         if key not in old and not any(event["type"] == "restarted" for event in events):
             events.append({"type": "opened", "id": key, "pid": game["pid"], "version": game["version"]})
     return events
+
+
+def split_command_line(text):
+    """Split a Windows command line into arguments (quotes only, no escapes)."""
+    args, current, quoted, started = [], [], False, False
+    for char in text:
+        if char == '"':
+            quoted, started = not quoted, True
+        elif char.isspace() and not quoted:
+            if started:
+                args.append("".join(current))
+                current, started = [], False
+        else:
+            current.append(char)
+            started = True
+    if started:
+        args.append("".join(current))
+    return args
+
+
+def parse_command_line(text):
+    """Read --gameDir and --version from a Minecraft Java process command line."""
+    args = split_command_line(text or "")
+    found = {}
+    for index, arg in enumerate(args):
+        for flag, key in (("--gameDir", "gameDir"), ("--version", "version")):
+            if arg == flag and index + 1 < len(args):
+                found[key] = args[index + 1]
+            elif arg.startswith(flag + "="):
+                found[key] = arg[len(flag) + 1:]
+    return found

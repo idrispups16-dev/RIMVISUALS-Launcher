@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent
 APP = next((path for path in (ROOT / "outputs" / "RIMVISUALS-Interface", ROOT / "app")
             if (path / "package.json").is_file()), ROOT / "outputs" / "RIMVISUALS-Interface")
 REQUIRED_FILES = ("package.json", "overlay-main.cjs", "overlay-preload.cjs", "index.html", "interface.js",
-                  "window_watch.py", "game_focus.py", "minecraft_detect.py", "session-compat.cjs", "trace.cjs")
+                  "window_watch.py", "game_focus.py", "minecraft_detect.py", "session-compat.cjs", "trace.cjs", "game_info.py")
 RUNTIME_FILES = ("icudtl.dat", "resources.pak", "ffmpeg.dll")
 
 
