@@ -160,7 +160,31 @@
   let sentZoom = "";
   let zoomStatus = "";
 
-  const hasGameBridge = () => Boolean(shell.overlay && host?.gameSettings);
+  let sessionScope = null;
+  const eventVisuals = new Set(["hit-marker","damage-tint","golden-apple-glow","totem"]);
+  const hasGameBridge = () => Boolean(shell.overlay && sessionScope?.world && host?.gameSettings);
+
+  function usesWorld(module) {
+    return Boolean(module.worldMenu || module.ambience || eventVisuals.has(module.id) ||
+      gameSettings.isWorldModule(module.id) || gameSettings.accepts(module.id,"enabled",true));
+  }
+
+  function overlayModule(module) {
+    return !usesWorld(module) && (module.ui || module.ambient || module.audio);
+  }
+
+  function worldNotice() {
+    if (!sessionScope) return "Ожидаю окно Minecraft";
+    if (sessionScope.version !== "1.21.11") return sessionScope.version + " · Режим оверлея";
+    if (!sessionScope.world) return "Игровые эффекты доступны в одиночном мире";
+    return gameValues ? "Мир подключён" : "Подключи мир с датапаком RIMVISUALS";
+  }
+
+  function showSessionScope() {
+    el("sync-game").hidden = !hasGameBridge();
+    el("game-status").hidden = !shell.overlay;
+    if (shell.overlay) showGameStatus(worldNotice());
+  }
   const inToolsPanel = () => ["profiles","themes","assistant"].includes(shell.category);
 
   function liveFields(id) {
@@ -586,10 +610,19 @@
   function createCard(module) {
     const item = settings[module.id];
     const live = liveFields(module.id);
+    const inWorld = usesWorld(module);
+    const unavailable = shell.overlay && inWorld && (!hasGameBridge() || !gameValues);
+    const demoOnly = shell.overlay && !inWorld && !module.ui && !module.ambient && !module.audio && !module.preset && !module.camera;
+    const separateJumpPack = shell.overlay && sessionScope?.version === "1.21.4" && module.id === "jump";
+    const compatibility = separateJumpPack
+      ? "Установи пакет JumpCircles для 1.21.4 в мир и введи /trigger rv14.menu в игровом чате."
+      : sessionScope?.version === "1.21.4" && unavailable ? "Для этого эффекта нужен мир Minecraft 1.21.11." : worldNotice();
     const open = shell.expanded === module.id;
     const li = document.createElement("li");
     li.className = "module";
     li.dataset.id = module.id;
+    if (unavailable) li.dataset.availability = "world";
+    else if (demoOnly) li.dataset.availability = "preview";
     li.toggleAttribute("data-selected", shell.selected === module.id);
     li.toggleAttribute("data-expanded", open);
     const row = document.createElement("div");
@@ -603,7 +636,26 @@
     arrow.className = "arrow";
     arrow.textContent = "⌄";
     arrow.setAttribute("aria-hidden", "true");
-    title.append(label, arrow);
+    title.append(label);
+    if (unavailable || demoOnly || shell.overlay && (module.preset || module.camera)) {
+      const status = document.createElement("span");
+      status.className = "module-availability";
+      if (unavailable) {
+        status.textContent = separateJumpPack ? "Пакет" : sessionScope?.version === "1.21.4" ? "1.21.11" : "Мир";
+        status.title = compatibility;
+      } else if (demoOnly) {
+        status.textContent = "Демо";
+        status.title = "Только предпросмотр";
+      } else if (module.preset) {
+        status.textContent = "Пакет";
+        status.title = "Экспорт и установка пакета для 1.21.11";
+      } else {
+        status.textContent = "Профиль";
+        status.title = "Настройка профиля Minecraft 1.21.11";
+      }
+      title.append(status);
+    }
+    title.append(arrow);
     title.setAttribute("aria-expanded", String(open));
     title.setAttribute("aria-controls", `details-${module.id}`);
     title.addEventListener("click", () => setExpanded(module.id));
@@ -632,6 +684,11 @@
       toggle.title = "Свяжи ClickGUI с миром с актуальным датапаком.";
     }
     if (module.audio) toggle.disabled = !audioState || audioPending;
+    if (unavailable || demoOnly) {
+      toggle.disabled = true;
+      toggle.setAttribute("aria-checked","false");
+      toggle.title = demoOnly ? "Только предпросмотр" : compatibility;
+    }
     toggle.addEventListener("click", () => {
       if (module.audio) {
         gameAudio({op:"set",muted:!audioState.muted});
@@ -679,6 +736,12 @@
     const description = document.createElement("p");
     description.textContent = module.description;
     content.append(description);
+    if (unavailable) {
+      const note = document.createElement("p");
+      note.className = "compat-note";
+      note.textContent = compatibility;
+      content.append(note);
+    }
     if (module.id === "inventory-hud") {
       const label = document.createElement("label");
       label.className = "detail-row";
@@ -697,7 +760,7 @@
       resourcePresets.render(content, module.preset, item.preset, saveSettings, host?.exportResourcePreset,
         module.preview ? () => playPreview(module.id) : null);
       if (module.preset === "water") resourcePresets.render(content,"water-fog",item.fogPreset,saveSettings,host?.exportResourcePreset,null);
-    } else if (!worldOnly) {
+    } else if (!worldOnly && !unavailable) {
       if (module.audio) {
         appendAudioControls(content);
         if (host?.soundOptions) appendSoundOptions(content);
@@ -1274,9 +1337,12 @@
       const categoryMatches = shell.category === "all" || module.category === shell.category || (shell.category === "favorites" && settings[module.id].favorite);
       return categoryMatches && module.name.toLocaleLowerCase("ru").includes(query);
     });
+    if (shell.overlay && !gameValues) {
+      matches.sort((a,b) => Number(overlayModule(b))-Number(overlayModule(a)));
+    }
     el("catalog-count").textContent = matches.length ? String(matches.length) : "";
     if (matches.length) {
-      columnCount = Math.max(1, Math.min(4, Math.floor(list.clientWidth / 171)));
+      columnCount = Math.max(1, Math.min(2, Math.floor(list.clientWidth / 215)));
       list.style.setProperty("--columns", columnCount);
       const columns = Array.from({length:columnCount}, () => {
         const column = document.createElement("li");
@@ -1325,6 +1391,30 @@
       el("session").dataset.state = scanning ? "checking" : "idle";
       el("session").lastElementChild.textContent = scanning ? "Поиск игры" : knownSessions.size ? "Окно найдено" : "Minecraft не найден";
     }
+    updateEdition();
+  }
+
+  function updateEdition() {
+    const version = shell.session?.version ?? knownSessions.get(el("game-select").value)?.version;
+    el("game-edition").textContent = version ? "MINECRAFT JAVA EDITION · " + version : "MINECRAFT JAVA EDITION";
+  }
+
+  function adoptSession(result) {
+    shell.session = result;
+    const full = result.version === "1.21.11";
+    el("session").dataset.state = "connected";
+    el("session").lastElementChild.textContent = result.version + (full ? " · Оверлей" : " · Только оверлей");
+    el("home-title").textContent = typeof result.playerName === "string" && result.playerName ? result.playerName : "Подключено";
+    el("home-description").textContent = full ?
+      "В игре нажми правый Shift. Для эффектов нужен датапак в мире." :
+      "В игре нажми правый Shift. Для Kill Effect и других эффектов мира нужен Minecraft 1.21.11.";
+    el("connect").firstChild.nodeValue = "В игру ";
+    el("connect").disabled = false;
+    el("disconnect").hidden = !host.disconnect;
+    el("game-select").value = result.id;
+    el("game-select").disabled = true;
+    el("message").textContent = "";
+    updateEdition();
   }
 
   function disconnected(message) {
@@ -1337,10 +1427,9 @@
     el("session").lastElementChild.textContent = "Сессия не подключена";
     el("connect").firstChild.nodeValue = "CONNECT ";
     el("disconnect").hidden = true;
-    el("show-game-menu").hidden = true;
     el("game-select").disabled = false;
-    el("home-title").textContent = "RIMVISUALS";
-    el("home-description").textContent = "Выбери запущенную игру или открой демо, чтобы настроить визуалы.";
+    el("home-title").textContent = "Подключение";
+    el("home-description").textContent = "Войди в мир Minecraft и нажми правый Shift.";
     el("message").textContent = message;
     if (host?.nativeLoader) setSessions([...knownSessions.values()]);
   }
@@ -1370,16 +1459,7 @@
     try {
       const result = await host.connect(id);
       if (!result?.connected || result.id !== id || result.version !== knownSessions.get(id)?.version) throw new Error("Unconfirmed session");
-      shell.session = result;
-      el("session").dataset.state = "connected";
-      el("session").lastElementChild.textContent = result.overlayOnly ? `Оверлей · ${result.version}` : `Minecraft ${result.version}`;
-      el("home-title").textContent = typeof result.playerName === "string" && result.playerName ? result.playerName : "Minecraft";
-      el("home-description").textContent = result.overlayOnly ? "Вернись в Minecraft и нажми правый Shift, чтобы открыть ClickGUI." : "Игровая сессия подключена.";
-      el("connect").firstChild.nodeValue = result.overlayOnly ? "В игру " : "Играть ";
-      el("disconnect").hidden = !host.disconnect;
-      el("show-game-menu").hidden = !host.showGameMenu;
-      el("game-select").disabled = true;
-      message.textContent = "";
+      adoptSession(result);
     } catch {
       disconnected("Выбранное окно недоступно. Проверь, что Minecraft открыт.");
     } finally {
@@ -1394,8 +1474,7 @@
     shell.overlay = active;
     document.body.classList.toggle("live-overlay", shell.overlay);
     el("stage").toggleAttribute("data-live", shell.overlay);
-    el("sync-game").hidden = !hasGameBridge();
-    el("game-status").hidden = !hasGameBridge();
+    showSessionScope();
     el("stage-label").textContent = active ? desktopPreview ? "Предпросмотр" : "Игровая сессия" : "Демо эффектов";
     if (shell.overlay) view("visuals", false);
     syncHud();
@@ -1455,13 +1534,7 @@
       nativeMenuKey.disabled = false;
     }
   });
-  el("show-game-menu").addEventListener("click", async () => {
-    try {
-      if (shell.session) el("message").textContent = (await host.showGameMenu(shell.session.id))?.error ?? "";
-    } catch {
-      el("message").textContent = "Не удалось открыть ClickGUI.";
-    }
-  });
+  el("game-select").addEventListener("change",updateEdition);
   el("disconnect").addEventListener("click", async () => {
     try {
       await host.disconnect();
@@ -1483,7 +1556,7 @@
   el("search").addEventListener("input", renderCatalog);
   new ResizeObserver(() => {
     const width = el("module-list").clientWidth;
-    const columns = Math.max(1, Math.min(4, Math.floor(width / 171)));
+    const columns = Math.max(1, Math.min(2, Math.floor(width / 215)));
     if (width > 0 && columns !== columnCount && el("module-list").querySelector(".module")) renderCatalog();
   }).observe(el("module-list"));
   window.addEventListener("storage", (event) => {
@@ -1513,7 +1586,8 @@
   if (host?.listSessions) {
     if (host.nativeLoader) document.body.classList.add("native-loader");
     host.onSessions?.(setSessions);
-    host.onDisconnect?.(() => disconnected("Окно Minecraft закрыто. Открой игру и повтори CONNECT."));
+    host.onAutoConnect?.(adoptSession);
+    host.onDisconnect?.((reason) => disconnected((reason || "Окно Minecraft закрыто.") + " Войди в мир и нажми правый Shift."));
     Promise.resolve().then(() => host.listSessions()).then(entries => setSessions(entries, entries === null && host.nativeLoader), () => {
       el("message").textContent = "Не удалось получить список игровых сессий.";
     });
@@ -1523,6 +1597,11 @@
     setOverlayMode(true);
     host.onToggle(() => setOpen(!shell.open));
     host.onOpen(() => setOpen(true));
+    host.onSessionScope?.(scope => {
+      sessionScope = scope;
+      showSessionScope();
+      renderCatalog();
+    });
     host.onCommandClose?.(() => setOpen(false));
     host.onFps?.(fps => {
       const next = fpsWanted && Number.isInteger(fps) && fps > 0 ? fps : null;
@@ -1556,7 +1635,7 @@
       hud.setAbsorption(0);
       syncHud();
       el("sync-game").textContent = "Связать с миром";
-      showGameStatus("");
+      showSessionScope();
       renderCatalog();
     });
     host.onGameVisual?.(event => {

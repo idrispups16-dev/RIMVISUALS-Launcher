@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RIMVISUALS</title>
+  <title>RIMVISUALS Loader</title>
   <link rel="stylesheet" href="interface.css">
+  <link rel="stylesheet" href="prototype.css">
   <link rel="stylesheet" href="player-hud.css">
   <link rel="stylesheet" href="inventory-hud.css">
   <link rel="stylesheet" href="target-hud.css">
@@ -41,19 +42,18 @@
     <section id="home" class="home" aria-label="Loader">
       <div class="hero-art" aria-hidden="true"><canvas id="character"></canvas></div>
       <div class="hero-content" id="loader-controls">
-        <div id="game-label" class="game-label"><span class="block-mark" aria-hidden="true"></span>MINECRAFT JAVA EDITION</div>
-        <h1 id="home-title">RIMVISUALS</h1>
-        <p id="home-description">Выбери запущенную игру или открой демо, чтобы настроить визуалы.</p>
+        <div id="game-label" class="game-label"><span class="block-mark" aria-hidden="true"></span><span id="game-edition">MINECRAFT JAVA EDITION</span></div>
+        <h1 id="home-title">Подключение</h1>
+        <p id="home-description">Войди в мир Minecraft и нажми правый Shift.</p>
         <label class="game-select">
           <span>Игра</span>
           <select id="game-select" aria-label="Игровая сессия"></select>
         </label>
         <div class="hero-actions">
           <button id="connect" type="button" class="primary">CONNECT <span aria-hidden="true">↗</span></button>
-          <button id="open-demo" type="button" class="secondary">Открыть демо</button>
+          <button id="open-demo" type="button" class="secondary">Открыть модули</button>
         </div>
         <button id="native-menu-key" type="button" class="quiet" hidden>Устранить конфликт Right Shift</button>
-        <button id="show-game-menu" type="button" class="quiet" hidden>Показать ClickGUI в игре</button>
         <button id="disconnect" type="button" class="quiet" hidden>Отключить оверлей</button>
         <p id="message" class="message" role="status" aria-live="polite"></p>
       </div>
@@ -68,7 +68,7 @@
         <label class="skin-shape" hidden><input id="slim-skin" type="checkbox"> Тонкие руки</label>
         <p id="skin-status" class="message" role="status"></p>
       </div>
-      <div class="hero-caption"><span class="caption-line"></span><span id="skin-label">Демонстрационный персонаж</span></div>
+      <div class="hero-caption"><span class="caption-line"></span><span id="skin-label">Хацунэ Мику</span></div>
     </section>
 
     <section id="visuals" class="studio" aria-label="Визуалы" hidden>
@@ -82,7 +82,7 @@
       <div class="gui-wrap">
         <section class="gui" id="gui" aria-label="ClickGUI" aria-hidden="true" inert>
           <header class="gui-header">
-            <span class="gui-brand"><span class="small-mark">R</span> ClickGUI</span>
+            <span class="gui-brand"><span class="small-mark">R</span> RIMVISUALS</span>
             <div class="gui-actions">
               <span id="game-status" role="status" hidden></span>
               <button class="secondary" id="sync-game" type="button" hidden>Связать с миром</button>

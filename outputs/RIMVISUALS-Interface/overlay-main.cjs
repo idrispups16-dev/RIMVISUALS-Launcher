@@ -1,11 +1,12 @@
 const { app, BrowserWindow, dialog, ipcMain, screen } = require("electron");
 const { execFile, spawn } = require("node:child_process");
 const { randomUUID } = require("node:crypto");
-const { open, rename, rm } = require("node:fs/promises");
+const { open, rename, rm, writeFile } = require("node:fs/promises");
 const { createInterface } = require("node:readline");
 const path = require("node:path");
 const { exchange, watchVisualLog } = require("./vanilla-bridge.cjs");
 const gameSettings = require("./game-settings.js");
+const { autoSelectOnShift, lossReason, supportsWorld } = require("./session-compat.cjs");
 const worldTuning = require("./world-tuning.js");
 const { readHurtCamera, writeHurtCamera, readSoundLevels, writeSoundLevels, readNativeMenuKey, writeNativeMenuKey } = require("./game-options.cjs");
 
@@ -13,9 +14,12 @@ const python = process.env.RIMVISUALS_PYTHON;
 const demo = process.env.RIMVISUALS_OVERLAY_DEMO === "1";
 const attach = process.env.RIMVISUALS_ATTACH === "1";
 let loaderWindow;
-app.setName("RIMVISUALS Overlay");
+app.setName("RIMVISUALS Loader Prototype");
+const capturePath = process.env.RIMVISUALS_LOADER_SCREENSHOT;
+const prototypeState = process.env.RIMVISUALS_PROTOTYPE_STATE;
+if (prototypeState) app.setPath("userData",prototypeState);
 if (!python) {
-  console.error("Run overlay.py to start RIMVISUALS.");
+  console.error("Run start_loader.py to start RIMVISUALS.");
   app.exit(1);
 } else if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -58,15 +62,19 @@ async function start() {
   });
   const loader = demo || attach ? null : new BrowserWindow({
     title: "RIMVISUALS Loader",
-    width: 1105,
-    height: 685,
+    width: 1120,
+    height: 690,
     minWidth: 735,
     minHeight: 545,
     backgroundColor: "#0b0c0d",
     titleBarStyle: "hidden",
     titleBarOverlay: { color: "#0d0e10", symbolColor: "#b9bbba", height: 42 },
     show: false,
-    webPreferences: { preload, contextIsolation: true, sandbox: true, nodeIntegration: false },
+    webPreferences: {
+      preload, contextIsolation: true, sandbox: true, nodeIntegration: false,
+      backgroundThrottling: !capturePath,
+      offscreen: Boolean(capturePath),
+    },
   });
   loaderWindow = loader;
   for (const window of [overlay, loader].filter(Boolean)) {
@@ -84,6 +92,7 @@ async function start() {
   let selectedPid = null;
   let openPending = null;
   let sessions = [];
+  let lastSelected = null;
   let sessionsScanned = false;
   let bridgeBusy = false;
   let stopVisualLog;
@@ -96,6 +105,7 @@ async function start() {
   let lastTarget;
   let lastTuning;
   let playerSession = null;
+  let lastGameScope = null;
   let audioBusy = false;
   let serverRules = {};
   let serverKey = null;
@@ -470,6 +480,27 @@ async function start() {
 
   ipcMain.handle("rim-loader-list", (event) => fromLoader(event) && sessionsScanned ? sessions : null);
   const selectedGame = () => sessions.find(game => game.id === selected && game.pid === selectedPid);
+  function syncGameScope() {
+    const game = selectedGame();
+    const value = game ? {id:game.id,version:game.version,world:Boolean(gameDir && supportsWorld(game))} : null;
+    const key = JSON.stringify(value);
+    if (key === lastGameScope || overlay.isDestroyed()) return;
+    lastGameScope = key;
+    overlay.webContents.send("rim-session-scope",value);
+  }
+  function chooseGame(game) {
+    if (selected !== game.id || selectedPid !== game.pid) resetGameVisuals();
+    selected = game.id;
+    selectedPid = game.pid;
+    syncGameScope();
+    syncPlayerSession();
+    syncFps();
+    syncPerformance();
+    syncServerWatch();
+    syncZoom();
+    openPending = null;
+    return { ...game, connected:true, overlayOnly:true };
+  }
   const proveWindow = (mode, game) => new Promise(resolve => {
     const args = [path.join(__dirname,"game_focus.py"),mode,game.id,String(game.pid),game.version];
     if (mode === "focus") args.push(loader.getNativeWindowHandle().readBigUInt64LE().toString());
@@ -480,35 +511,22 @@ async function start() {
     const game = sessions.find((candidate) => candidate.id === id);
     if (!game || !await proveWindow("check",game) || !fromLoader(event) ||
         !sessions.some(candidate => candidate.id === game.id && candidate.pid === game.pid)) return null;
-    if (selected !== game.id || selectedPid !== game.pid) resetGameVisuals();
-    selected = game.id;
-    selectedPid = game.pid;
-    syncPlayerSession();
-    syncFps();
-    syncPerformance();
-    syncServerWatch();
-    syncZoom();
-    openPending = null;
-    return { ...game, connected: true, overlayOnly: true };
+    return chooseGame(game);
   });
-  async function focusSelected(event,id,openClickGui) {
+  async function focusSelected(event,id) {
     const game = selectedGame();
     if (!fromLoader(event) || !game || id !== selected) return {error:"Выбранное окно Minecraft недоступно."};
     if (!await proveWindow("focus",game) || selectedGame()?.pid !== game.pid || selected !== game.id) {
       return {error:"Windows не переключил окно. Открой Minecraft через панель задач и нажми правый Shift."};
     }
-    if (openClickGui) {
-      if (state?.active && state.id === id && overlay.isVisible()) overlay.webContents.send("rim-overlay-open");
-      else openPending = {id,until:Date.now() + 1500};
-    }
     return {ok:true};
   }
-  ipcMain.handle("rim-loader-return", (event, id) => focusSelected(event,id,false));
-  ipcMain.handle("rim-loader-open", (event, id) => focusSelected(event,id,true));
+  ipcMain.handle("rim-loader-return", (event, id) => focusSelected(event,id));
   ipcMain.handle("rim-loader-disconnect", (event) => {
     if (!fromLoader(event)) return;
     selected = null;
     selectedPid = null;
+    syncGameScope();
     syncPlayerSession();
     syncFps();
     syncPerformance();
@@ -534,7 +552,7 @@ async function start() {
 
   ipcMain.handle("rim-game-settings", async (event, value) => {
     const game = sessions.find(candidate => candidate.id === selected);
-    if (event.sender !== overlay.webContents || !opened || bridgeBusy || !gameDir || !game?.singleplayer || game.version !== "1.21.11" || !state?.active || state.id !== selected) {
+    if (event.sender !== overlay.webContents || !opened || bridgeBusy || !gameDir || !supportsWorld(game) || !state?.active || state.id !== selected) {
       return {error:"Открой ClickGUI в выбранном одиночном мире Minecraft 1.21.11."};
     }
     if (!Number.isInteger(value) || value < 0 || (value >= gameSettings.ambienceBase && !gameSettings.ambienceChange(value) &&
@@ -630,23 +648,32 @@ async function start() {
       sessionsScanned = true;
       if (loader && !loader.isDestroyed()) loader.webContents.send("rim-loader-sessions", sessions);
       if (selected && !selectedGame()) {
+        const reason = lossReason(lastSelected, sessions);
+        console.log(`RIMVISUALS: link lost — ${reason}`);
         selected = null;
         selectedPid = null;
         openPending = null;
         resetOverlay();
-        if (loader && !loader.isDestroyed()) loader.webContents.send("rim-loader-lost");
+        if (loader && !loader.isDestroyed()) loader.webContents.send("rim-loader-lost",reason);
       }
     }
+    lastSelected = sessions.find(game => game.id === selected) ?? lastSelected;
     if (demo && next.active) {
       selected = next.id;
       selectedPid = sessions.find(game => game.id === next.id)?.pid ?? null;
     }
-    if (attach && !selected && next.active && sessions.some(game => game.id === next.id && game.singleplayer && game.version === "1.21.11")) {
+    if (attach && !selected && next.active && sessions.some(game => game.id === next.id)) {
       selected = next.id;
       selectedPid = sessions.find(game => game.id === next.id)?.pid ?? null;
       resetGameVisuals();
-      console.log("RIMVISUALS: attached to singleplayer Minecraft 1.21.11");
+      console.log(`RIMVISUALS: attached to Minecraft ${sessions.find(game => game.id === next.id)?.version}`);
     }
+    const foregroundGame = !demo && autoSelectOnShift(next,old,sessions,selected);
+    if (foregroundGame) {
+      const session = chooseGame(foregroundGame);
+      if (loader && !loader.isDestroyed()) loader.webContents.send("rim-loader-auto-connect",session);
+    }
+    syncGameScope();
     syncPlayerSession();
     syncFps();
     syncPerformance();
@@ -705,7 +732,29 @@ async function start() {
   if (loader) {
     loader.on("closed", () => app.quit());
     await loader.loadFile(path.join(__dirname, "index.html"));
-    loader.show();
+    if (capturePath) {
+      const paint = await loader.webContents.executeJavaScript(`new Promise(resolve => {
+        const started = performance.now();
+        const ready = () => {
+          const session = document.getElementById("session");
+          const loaded = document.body.classList.contains("native-loader") && document.getElementById("character").width === 960;
+          const stable = Number(getComputedStyle(document.getElementById("loader-controls")).opacity) > .99;
+          if ((loaded && stable && session.dataset.state !== "checking") || performance.now() - started > 4000) {
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve({loaded,stable,state:session.dataset.state})));
+          } else {
+            setTimeout(ready,35);
+          }
+        };
+        ready();
+      })`);
+      if (!paint.loaded || !paint.stable) throw new Error("Loader renderer did not finish: " + JSON.stringify(paint));
+      const picture = await loader.webContents.capturePage();
+      if (picture.isEmpty()) throw new Error("Loader screenshot is empty");
+      await writeFile(capturePath,picture.toPNG());
+      app.quit();
+    } else {
+      loader.show();
+    }
   }
   app.once("before-quit", () => {
     stopFps();
@@ -714,5 +763,5 @@ async function start() {
     stopZoom();
     watcher.kill();
   });
-  console.log("RIMVISUALS: waiting for the Minecraft 1.21.11 window");
+  console.log("RIMVISUALS: waiting for a Minecraft Java window");
 }

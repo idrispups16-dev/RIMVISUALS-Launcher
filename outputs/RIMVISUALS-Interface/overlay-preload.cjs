@@ -15,6 +15,9 @@ contextBridge.exposeInMainWorld("rimvisualsHost", overlay ? {
   onCommandClose(callback) {
     ipcRenderer.on("rim-overlay-command-close", () => callback());
   },
+  onSessionScope(callback) {
+    ipcRenderer.on("rim-session-scope", (_event, scope) => callback(scope));
+  },
   onGameReset(callback) {
     ipcRenderer.on("rim-game-reset", () => callback());
   },
@@ -70,11 +73,13 @@ contextBridge.exposeInMainWorld("rimvisualsHost", overlay ? {
   connect: (id) => ipcRenderer.invoke("rim-loader-connect", id),
   disconnect: () => ipcRenderer.invoke("rim-loader-disconnect"),
   focusGame: (id) => ipcRenderer.invoke("rim-loader-return", id),
-  showGameMenu: (id) => ipcRenderer.invoke("rim-loader-open", id),
+  onAutoConnect(callback) {
+    ipcRenderer.on("rim-loader-auto-connect", (_event, session) => callback(session));
+  },
   onSessions(callback) {
     ipcRenderer.on("rim-loader-sessions", (_event, sessions) => callback(sessions));
   },
   onDisconnect(callback) {
-    ipcRenderer.on("rim-loader-lost", () => callback());
+    ipcRenderer.on("rim-loader-lost", (_event, reason) => callback(reason));
   },
 });

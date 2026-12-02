@@ -3,14 +3,18 @@
 import ctypes as c
 from ctypes import wintypes as w
 import json
-import re
 import sys
 import time
 
+from minecraft_detect import is_java_image, parse_title, should_toggle
+
 
 user32 = c.WinDLL("user32", use_last_error=True)
-TITLE = re.compile(r"Minecraft\*? (1\.21\.11|1\.21\.4)(?: - .+)?")
-SINGLEPLAYER = re.compile(r"(?:Singleplayer|Одиночная игра)", re.IGNORECASE)
+kernel32 = c.WinDLL("kernel32", use_last_error=True)
+kernel32.OpenProcess.restype = w.HANDLE
+kernel32.OpenProcess.argtypes = (w.DWORD, w.BOOL, w.DWORD)
+kernel32.QueryFullProcessImageNameW.argtypes = (w.HANDLE, w.DWORD, w.LPWSTR, c.POINTER(w.DWORD))
+kernel32.CloseHandle.argtypes = (w.HANDLE,)
 VK_RSHIFT = 0xA1
 PLAY_KEYS = (('KeyW', 0x57), ('KeyA', 0x41), ('KeyS', 0x53), ('KeyD', 0x44),
              ('Space', 0x20), ('ShiftLeft', 0xA0), ('ShiftRight', 0xA1),
@@ -49,19 +53,33 @@ def window_pid(hwnd):
     return pid.value
 
 
+def process_image(pid):
+    handle = kernel32.OpenProcess(0x1000, False, pid)
+    if not handle:
+        return ""
+    try:
+        buffer = c.create_unicode_buffer(1024)
+        size = w.DWORD(len(buffer))
+        return buffer.value if kernel32.QueryFullProcessImageNameW(handle, 0, buffer, c.byref(size)) else ""
+    finally:
+        kernel32.CloseHandle(handle)
+
+
 def game_details(hwnd):
     name = c.create_unicode_buffer(256)
     window_title(hwnd, name, len(name))
-    match = TITLE.fullmatch(name.value)
-    if not match:
+    parsed = parse_title(name.value)
+    if not parsed:
         return None
     class_name = c.create_unicode_buffer(64)
     window_class(hwnd, class_name, len(class_name))
     if not class_name.value.startswith("GLFW"):
         return None
-    profile = name.value.partition(" - ")[2]
-    return {"id": str(hwnd), "pid": window_pid(hwnd), "version": match[1], "profile": profile,
-            "singleplayer": bool(SINGLEPLAYER.fullmatch(profile))}
+    pid = window_pid(hwnd)
+    image = process_image(pid)
+    if not is_java_image(image):
+        return None
+    return {"id": str(hwnd), "pid": pid, "image": image, **parsed}
 
 
 def game_windows():
@@ -143,7 +161,7 @@ def main():
         down = right_shift < 0
         # The high bit covers a held key. The latch also catches a short press
         # entirely between two reads when Windows makes that information available.
-        if (down or right_shift & 1) and not hotkey_down and previous_hwnd == game and playing:
+        if should_toggle(down or right_shift & 1, hotkey_down, previous_hwnd == game, bool(playing)):
             sequence += 1
         state = (game, active, rectangle, sequence, sessions, playing)
         if state != previous_state:
