@@ -1,7 +1,7 @@
 import sys, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "outputs" / "RIMVISUALS-Interface"))
-from minecraft_detect import is_java_image, parse_title, release_parts, session_changes, should_toggle
+from minecraft_detect import is_java_image, parse_title, release_parts, session_changes, shift_decision, should_toggle
 
 
 class Titles(unittest.TestCase):
@@ -42,6 +42,16 @@ class Shift(unittest.TestCase):
         self.assertFalse(should_toggle(True, False, False, True))  # other window
         self.assertFalse(should_toggle(True, False, True, False))  # chat/inventory: cursor shown
         self.assertFalse(should_toggle(False, False, True, True))
+
+
+class Decision(unittest.TestCase):
+    def test_every_step_is_named(self):
+        self.assertIsNone(shift_decision(False, False, True, True, True))
+        self.assertEqual(shift_decision(True, True, True, True, True), "held")
+        self.assertEqual(shift_decision(True, False, False, False, True), "no-game-window")
+        self.assertEqual(shift_decision(True, False, True, False, True), "game-not-foreground")
+        self.assertEqual(shift_decision(True, False, True, True, False), "cursor-visible")
+        self.assertEqual(shift_decision(True, False, True, True, True), "toggle")
 
 
 class Sessions(unittest.TestCase):

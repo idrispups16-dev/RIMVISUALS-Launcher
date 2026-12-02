@@ -1,0 +1,5 @@
+﻿version:4671
+lang:ru_ru
+damageTiltStrength:1.0
+bobView:true
+damageTiltStrength:0.4

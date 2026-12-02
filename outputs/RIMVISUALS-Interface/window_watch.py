@@ -6,7 +6,7 @@ import json
 import sys
 import time
 
-from minecraft_detect import is_java_image, parse_title, should_toggle
+from minecraft_detect import is_java_image, parse_title, shift_decision
 
 
 user32 = c.WinDLL("user32", use_last_error=True)
@@ -136,6 +136,8 @@ def main():
     previous_hwnd = None
     previous_state = None
     hotkey_down = False
+    presses = 0
+    shift = None
     game = None
     sequence = 0
     sessions = []
@@ -161,12 +163,20 @@ def main():
         down = right_shift < 0
         # The high bit covers a held key. The latch also catches a short press
         # entirely between two reads when Windows makes that information available.
-        if should_toggle(down or right_shift & 1, hotkey_down, previous_hwnd == game, bool(playing)):
+        decision = shift_decision(down or right_shift & 1, hotkey_down, bool(game), previous_hwnd == game,
+                                  bool(playing))
+        if decision == "toggle":
             sequence += 1
-        state = (game, active, rectangle, sequence, sessions, playing)
+        if decision not in (None, "held"):
+            presses += 1
+            shift = {"n": presses, "result": decision, "foreground": hwnd == game,
+                     "overlayForeground": hwnd == overlay, "cursorHidden": bool(playing),
+                     "game": str(game) if game else None}
+        state = (game, active, rectangle, sequence, sessions, playing, presses)
         if state != previous_state:
             print(json.dumps({"id": str(game) if game else None, "active": active, "bounds": rectangle,
-                              "toggle": sequence, "sessions": sessions, "playing": playing}), flush=True)
+                              "toggle": sequence, "sessions": sessions, "playing": playing,
+                              "shift": shift}), flush=True)
             previous_state = state
         hotkey_down = down
         previous_hwnd = hwnd

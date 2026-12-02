@@ -175,7 +175,7 @@
 
   function worldNotice() {
     if (!sessionScope) return "Ожидаю окно Minecraft";
-    if (sessionScope.version !== "1.21.11") return sessionScope.version + " · Режим оверлея";
+    if (sessionScope.version !== "1.21.11") return sessionScope.version + " · Только оверлей: пакет эффектов собран для 1.21.11";
     if (!sessionScope.world) return "Игровые эффекты доступны в одиночном мире";
     return gameValues ? "Мир подключён" : "Подключи мир с датапаком RIMVISUALS";
   }
@@ -616,7 +616,7 @@
     const separateJumpPack = shell.overlay && sessionScope?.version === "1.21.4" && module.id === "jump";
     const compatibility = separateJumpPack
       ? "Установи пакет JumpCircles для 1.21.4 в мир и введи /trigger rv14.menu в игровом чате."
-      : sessionScope?.version === "1.21.4" && unavailable ? "Для этого эффекта нужен мир Minecraft 1.21.11." : worldNotice();
+      : sessionScope?.version !== "1.21.11" && unavailable ? `Для этого эффекта нужен мир Minecraft 1.21.11 (сейчас ${sessionScope?.version}).` : worldNotice();
     const open = shell.expanded === module.id;
     const li = document.createElement("li");
     li.className = "module";
@@ -641,7 +641,7 @@
       const status = document.createElement("span");
       status.className = "module-availability";
       if (unavailable) {
-        status.textContent = separateJumpPack ? "Пакет" : sessionScope?.version === "1.21.4" ? "1.21.11" : "Мир";
+        status.textContent = separateJumpPack ? "Пакет" : sessionScope?.version !== "1.21.11" ? "1.21.11" : "Мир";
         status.title = compatibility;
       } else if (demoOnly) {
         status.textContent = "Демо";
@@ -1370,7 +1370,7 @@
     knownSessions.clear();
     const select = el("game-select");
     const chosen = select.value;
-    const valid = Array.isArray(sessions) ? sessions.filter((item) => typeof item?.id === "string" && item.id.length > 0 && versions.includes(item.version)) : [];
+    const valid = Array.isArray(sessions) ? sessions.filter((item) => typeof item?.id === "string" && item.id.length > 0 && typeof item.version === "string" && item.version) : [];
     for (const item of valid) knownSessions.set(item.id, item);
     if (knownSessions.size) {
       const entries = [...knownSessions.values()].map(item => ({
@@ -1378,7 +1378,7 @@
       }));
       select.replaceChildren(...entries.map(({id,label}, index) => {
         const duplicate = entries.some(entry => entry.id !== id && entry.label === label);
-        return new Option(duplicate ? `${label} · окно ${index + 1}` : label, id);
+        return new Option(duplicate ? `${label} · окно ${index + 1} (PID ${knownSessions.get(id).pid ?? "?"})` : label, id);
       }));
       if (knownSessions.has(chosen)) select.value = chosen;
     } else if (host?.nativeLoader) {

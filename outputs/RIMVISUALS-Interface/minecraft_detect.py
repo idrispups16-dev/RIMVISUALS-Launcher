@@ -40,13 +40,27 @@ def release_parts(version):
     return int(major), int(minor), int(patch or 0)
 
 
-def should_toggle(pressed, already_down, was_foreground, cursor_hidden):
-    """Right Shift opens or closes ClickGUI only from a focused world window.
+def shift_decision(pressed, already_down, has_game, was_foreground, cursor_hidden):
+    """Name the step that decides what a right Shift press does.
 
     Chat, inventory and menus show the cursor, so typing capitals there
-    must not toggle the menu.
+    must not toggle the menu. None means the key was not pressed.
     """
-    return bool(pressed and not already_down and was_foreground and cursor_hidden)
+    if not pressed:
+        return None
+    if already_down:
+        return "held"
+    if not has_game:
+        return "no-game-window"
+    if not was_foreground:
+        return "game-not-foreground"
+    if not cursor_hidden:
+        return "cursor-visible"
+    return "toggle"
+
+
+def should_toggle(pressed, already_down, was_foreground, cursor_hidden):
+    return shift_decision(pressed, already_down, True, was_foreground, cursor_hidden) == "toggle"
 
 
 def session_changes(previous, current):

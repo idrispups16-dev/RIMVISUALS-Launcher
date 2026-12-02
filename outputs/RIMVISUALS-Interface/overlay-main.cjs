@@ -7,6 +7,7 @@ const path = require("node:path");
 const { exchange, watchVisualLog } = require("./vanilla-bridge.cjs");
 const gameSettings = require("./game-settings.js");
 const { autoSelectOnShift, lossReason, supportsWorld } = require("./session-compat.cjs");
+const { createTrace } = require("./trace.cjs");
 const worldTuning = require("./world-tuning.js");
 const { readHurtCamera, writeHurtCamera, readSoundLevels, writeSoundLevels, readNativeMenuKey, writeNativeMenuKey } = require("./game-options.cjs");
 
@@ -83,6 +84,7 @@ async function start() {
   }
   overlay.setIgnoreMouseEvents(true);
 
+  const trace = createTrace(path.join(app.getPath("userData"),"rimvisuals-diagnostics.log"));
   let state;
   let opened = false;
   let hidePending;
@@ -203,26 +205,42 @@ async function start() {
     clearTimeout(releasePending);
     if (opened === open || overlay.isDestroyed()) return;
     opened = open;
+    trace("menu", {open, selected});
     if (demo) return;
     overlay.setIgnoreMouseEvents(!open);
     if (open) {
       overlay.setFocusable(true);
       overlay.focus();
+      setTimeout(() => { if (!overlay.isDestroyed()) trace("menu-focus", {overlayFocused:overlay.isFocused()}); }, 150);
     } else {
       const release = () => {
         if (overlay.isDestroyed() || opened) return;
         overlay.setFocusable(false);
         overlay.blur();
+        returnToGame();
       };
       if (previewMs > 0) releasePending = setTimeout(release, previewMs);
       else release();
     }
   }
 
+  // Give the keyboard back to the selected Minecraft window after the menu closes.
+  function returnToGame() {
+    const game = sessions.find(candidate => candidate.id === selected);
+    if (!game || demo) return;
+    const args = [path.join(__dirname,"game_focus.py"),"focus",game.id,String(game.pid),game.version,
+      overlay.getNativeWindowHandle().readBigUInt64LE().toString()];
+    execFile(python,args,{windowsHide:true,timeout:1500},error => trace("return-focus", {ok:!error, game:game.id}));
+  }
+
   ipcMain.on("rim-overlay-menu", (event, open, previewMs) => {
-    if (event.sender === overlay.webContents && (!open || (!bridgeBusy && state?.active && state.id === selected))) {
-      openMenu(open, Number.isFinite(previewMs) ? Math.max(0, Math.min(5000, previewMs)) : 0);
+    const allowed = event.sender === overlay.webContents && (!open || (!bridgeBusy && state?.active && state.id === selected));
+    if (!allowed) {
+      trace("menu-refused", {open, fromOverlay:event.sender === overlay.webContents, bridgeBusy,
+        active:state?.active ?? null, stateId:state?.id ?? null, selected});
+      return;
     }
+    openMenu(open, Number.isFinite(previewMs) ? Math.max(0, Math.min(5000, previewMs)) : 0);
   });
 
   function resetOverlay() {
@@ -668,8 +686,12 @@ async function start() {
       resetGameVisuals();
       console.log(`RIMVISUALS: attached to Minecraft ${sessions.find(game => game.id === next.id)?.version}`);
     }
+    if (next.shift && next.shift.n !== old?.shift?.n) {
+      trace("shift", {...next.shift, selected, sessions:sessions.length, opened});
+    }
     const foregroundGame = !demo && autoSelectOnShift(next,old,sessions,selected);
     if (foregroundGame) {
+      trace("auto-select", {id:foregroundGame.id, version:foregroundGame.version, pid:foregroundGame.pid});
       const session = chooseGame(foregroundGame);
       if (loader && !loader.isDestroyed()) loader.webContents.send("rim-loader-auto-connect",session);
     }
@@ -687,6 +709,9 @@ async function start() {
       });
     } else if (old?.playing) {
       overlay.webContents.send("rim-player-input", null);
+    }
+    if (next.toggle !== (old?.toggle ?? 0) && (!next.active || next.id !== selected)) {
+      trace("toggle-dropped", {active:next.active, id:next.id, selected});
     }
     if (!next.active || next.id !== selected) {
       if (old?.active) hidePending = setTimeout(() => {
@@ -709,6 +734,9 @@ async function start() {
       demoStarted = true;
       overlay.webContents.send("rim-overlay-demo");
       setTimeout(() => app.quit(), 7700);
+    }
+    if (next.toggle !== (old?.toggle ?? 0)) {
+      trace(bridgeBusy ? "toggle-skipped" : "toggle-sent", {bridgeBusy, opened, selected, visible:overlay.isVisible()});
     }
     if (!bridgeBusy && next.toggle !== (old?.toggle ?? 0)) {
       console.log(opened ? "RIMVISUALS: closing ClickGUI" : "RIMVISUALS: opening ClickGUI");
