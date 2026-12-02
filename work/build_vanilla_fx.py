@@ -21,6 +21,7 @@ from vanilla_fx_items import build_item_effects, item_effect_objectives
 from vanilla_fx_inventory import build_inventory_wire
 from vanilla_fx_hud import build_hud
 from vanilla_fx_kills import build_kill_cache, kill_tag
+from vanilla_fx_reaper import build_reaper_scene, weapon_elements
 from vanilla_fx_lighting import lighting_packs
 from vanilla_fx_markers import build_markers, marker_objectives
 from vanilla_fx_materials import build_material_packs
@@ -193,8 +194,6 @@ def reaper_model():
         cuboid([5.76, 23.57, 12.46], [7.51, 24.74, 12.71], "dark"),
         cuboid([8.48, 23.57, 12.46], [10.23, 24.74, 12.71], "dark"),
         cuboid([1.25, 8.5, 5.5], [4.2, 17.7, 10.25], "coat"),
-        cuboid([11.65, 12.2, 7.7], [15.15, 16.8, 12.75], "fold"),
-        cuboid([13.80, 11.95, 12.7], [15.45, 14.85, 14.25], "bone"),
     ]
 
 
@@ -270,6 +269,7 @@ def models():
             make_model(pack, f"{model}_{pose}", elements)
     make_model(pack, "reaper", reaper_model())
     make_model(pack, "scythe", scythe_model())
+    make_model(pack, "reaper_weapon", weapon_elements(cuboid))
     make_model(pack, "phantom", phantom_model())
     build_warden_models(pack, cuboid, make_model)
     make_model(pack, "china_hat", hat_model())
@@ -392,50 +392,7 @@ def reaper_functions(pack):
                   "function rimvisuals:reaper/scene")
     pack.function("reaper/impact",
                   "$particle minecraft:dust{color:$(color),scale:$(size)} ~ ~0.35 ~ $(spread) 0.12 $(spread) 0.1 $(count) normal @a[distance=..52]")
-    pack.function("reaper/scene",
-                  "execute summon minecraft:item_display run function rimvisuals:reaper/body",
-                  "execute positioned ^0.43 ^0.80 ^0.30 summon minecraft:item_display run function rimvisuals:reaper/weapon")
-    body_nbt = f"{{billboard:\"fixed\",item_display:\"none\",item:{display_item('reaper')},shadow_radius:0.42f,view_range:1.5f,brightness:{{block:10,sky:11}},transformation:{transform(.06,(0,-.10,0))}}}"
-    pack.function("reaper/body", "tag @s add rv.reaper", "tp @s ~ ~ ~ ~ 0",
-                  "scoreboard players set @s rv.age 0", f"data merge entity @s {body_nbt}")
-    weapon_nbt = f"{{billboard:\"fixed\",item_display:\"none\",item:{display_item('scythe')},view_range:1.5f,brightness:{{block:13,sky:13}},transformation:{transform(.03,(0,0,0),15)}}}"
-    pack.function("reaper/weapon", "tag @s add rv.scythe", "tp @s ~ ~ ~ ~ 0",
-                  "scoreboard players set @s rv.age 0", f"data merge entity @s {weapon_nbt}")
-    pack.function("reaper/ring", *paint_ring(1.05, (.90, .20, .20), .73, 31))
-    cracks = []
-    for spoke in range(9):
-        angle = spoke * math.tau / 9 + .11
-        for point in range(1, 8):
-            radius = .145 * point
-            bend = math.sin(spoke * 4.2 + point * 2.4) * .18
-            x, z = number(radius * math.cos(angle + bend)), number(radius * math.sin(angle + bend))
-            cracks.append(f"particle minecraft:dust{{color:[0.94,0.10,0.14],scale:0.72}} ~{x} ~0.075 ~{z} 0 0 0 0 1 force @a[distance=..40]")
-    pack.function("reaper/cracks", *cracks)
-    pack.function("reaper/arc", *(
-        f"particle minecraft:dust{{color:[0.98,0.28,0.20],scale:0.58}} ^{number(math.sin(i/9*2.15-1)*.93)} ^{number(.96+math.cos(i/9*2.15-1)*.65)} ^0.34 0 0 0 0 1 force @a[distance=..40]"
-        for i in range(10)
-    ))
-    rising = transform(.99,(0,.50,0))
-    dissolving = transform(.015,(0,.87,0),-14)
-    pack.function("reaper/tick",
-                  "scoreboard players add @s rv.age 1",
-                  f"execute if score @s rv.age matches 1 run data merge entity @s {{start_interpolation:0,interpolation_duration:8,transformation:{rising}}}",
-                  "execute if score @s rv.age matches 1 run function rimvisuals:reaper/ring",
-                  "execute if score @s rv.age matches 11 run function rimvisuals:reaper/cracks",
-                  "execute if score @s rv.age matches 21 run function rimvisuals:reaper/cracks",
-                  "execute if score @s rv.age matches 29 run function rimvisuals:reaper/ring",
-                  "execute if score @s rv.age matches 1..10 run particle minecraft:smoke ~ ~0.25 ~ 0.26 0.2 0.26 0.012 4 force @a[distance=..40]",
-                  "execute if score @s rv.age matches 22..25 run function rimvisuals:reaper/arc",
-                  "execute if score @s rv.age matches 24 run playsound minecraft:entity.player.attack.sweep player @a[distance=..18] ~ ~ ~ 0.55 0.72",
-                  f"execute if score @s rv.age matches 41 run data merge entity @s {{start_interpolation:0,interpolation_duration:10,transformation:{dissolving}}}",
-                  "execute if score @s rv.age matches 42..49 run particle minecraft:smoke ~ ~0.80 ~ 0.28 0.35 0.28 0.018 4 force @a[distance=..40]",
-                  "execute if score @s rv.age matches 52.. run kill @s")
-    moves = [(1,8,.99,15), (9,10,.99,-58), (20,6,.99,101), (27,9,.99,18), (41,10,.012,38)]
-    pack.function("reaper/weapon_tick",
-                  "scoreboard players add @s rv.age 1",
-                  *(f"execute if score @s rv.age matches {tick} run data merge entity @s {{start_interpolation:0,interpolation_duration:{duration},transformation:{transform(scale,(0,0,0),angle)}}}"
-                    for tick, duration, scale, angle in moves),
-                  "execute if score @s rv.age matches 52.. run kill @s")
+    build_reaper_scene(pack, display_item, paint_ring, number)
     phantom_nbt = f'{{billboard:"fixed",item_display:"none",item:{display_item("phantom")},view_range:1.5f,brightness:{{block:11,sky:12}},transformation:{transform(.05,(0,.13,0),-20)}}}'
     pack.function("phantom/start", "tag @s add rv.phantom", "tp @s ~ ~ ~ ~ 0",
                   "scoreboard players set @s rv.age 0", f"data merge entity @s {phantom_nbt}")
