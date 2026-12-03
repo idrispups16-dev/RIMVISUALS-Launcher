@@ -4,6 +4,9 @@ on:
     branches: ["vanilla/**"]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   tests:
     runs-on: ubuntu-latest
@@ -58,3 +61,14 @@ jobs:
           name: loader-windows
           path: loader-home.png
           if-no-files-found: warn
+      - name: Publish the screenshot to branch ci/vanilla-shots
+        if: always()
+        shell: pwsh
+        run: |
+          if (-not (Test-Path loader-home.png)) { exit 0 }
+          $d = Join-Path $env:RUNNER_TEMP shots
+          mkdir $d | Out-Null; Copy-Item loader-home.png $d/; Set-Location $d
+          git init -q; git checkout -q -b ci/vanilla-shots
+          git config user.name ci; git config user.email ci@example.invalid
+          git add loader-home.png; git commit -q -m "Loader screenshot from ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci/vanilla-shots
