@@ -33,6 +33,7 @@ from vanilla_fx_target_wire import build_target_wire
 from vanilla_fx_utilities import build_utilities, utility_objectives
 from vanilla_fx_view_presets import build_view_preset_packs
 from vanilla_fx_warden import build_warden_models, build_warden_scene
+from vanilla_fx_figures import EXTRA_PALETTE, build_figure_models, build_figure_scenes
 from vanilla_fx_water_fog import water_fog_pack
 from vanilla_fx_winter import build_winter
 from vanilla_fx_world import build_world_visuals
@@ -49,6 +50,7 @@ PALETTE = {
     "teal": (68, 177, 173), "teal_shadow": (44, 100, 101), "rabbit_gray": (171, 174, 173),
     "oak": (156, 103, 63), "oak_shadow": (106, 64, 42), "skin": (237, 191, 162),
     "ink": (34, 36, 52), "plum": (96, 60, 111), "ribbon": (222, 184, 214),
+    **EXTRA_PALETTE,
 }
 
 
@@ -272,6 +274,7 @@ def models():
     make_model(pack, "reaper_weapon", weapon_elements(cuboid))
     make_model(pack, "phantom", phantom_model())
     build_warden_models(pack, cuboid, make_model)
+    build_figure_models(pack, cuboid, make_model)
     make_model(pack, "china_hat", hat_model())
     totem_echo_models(pack)
     build_footprint_models(pack, png_image)
@@ -387,6 +390,8 @@ def reaper_functions(pack):
                   "execute rotated ~ 0 positioned ^ ^ ^2.7 facing entity @s feet rotated ~ 0 run function rimvisuals:reaper/place")
     pack.function("reaper/place", "function rimvisuals:tune/kill_prepare",
                   "function rimvisuals:reaper/impact with storage rimvisuals:kill_fx",
+                  *(f"execute if entity @s[tag=rv.fig_{name}] run return run function rimvisuals:{name}/start"
+                    for name in ("shahed", "ovulation", "prison")),
                   "execute if score @s rv.death matches 3 run return run function rimvisuals:warden/start",
                   "execute if score @s rv.death matches 2 run return run execute summon minecraft:item_display run function rimvisuals:phantom/start",
                   "function rimvisuals:reaper/scene")
@@ -585,6 +590,7 @@ def data_pack():
                   "execute as @e[type=minecraft:item_display,tag=rv.phantom,distance=0..] at @s run function rimvisuals:phantom/tick",
                   "execute as @e[type=minecraft:item_display,tag=rv.warden_body,distance=0..] at @s run function rimvisuals:warden/body_tick",
                   "execute as @e[type=minecraft:item_display,tag=rv.warden_halo,distance=0..] at @s run function rimvisuals:warden/halo_tick",
+                  "execute as @e[type=minecraft:item_display,tag=rv.figure,distance=0..] at @s run function rimvisuals:figures/tick",
                   "execute as @e[type=minecraft:item_display,tag=rv.totem,distance=0..] at @s run function rimvisuals:items/totem_tick",
                   "execute as @e[type=minecraft:item_display,tag=rv.footprint,distance=0..] run function rimvisuals:footprint/tick",
                   "execute as @e[type=minecraft:marker,tag=rv.apple,distance=0..] at @s run function rimvisuals:items/apple_tick",
@@ -601,6 +607,7 @@ def data_pack():
     jump_functions(pack)
     reaper_functions(pack)
     build_warden_scene(pack, display_item, transform, paint_ring)
+    build_figure_scenes(pack, display_item, paint_ring, number)
     build_kill_cache(pack)
     rabbit_functions(pack)
     cosmetics(pack)
