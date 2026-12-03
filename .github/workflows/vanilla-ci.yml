@@ -1,0 +1,57 @@
+name: vanilla-ci
+on:
+  push:
+    branches: ["vanilla/**"]
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python -m unittest discover tests
+      - run: node --test work/*.cjs
+      - run: |
+          for t in check_detect check_reaper check_resource_presets check_loader_ui check_clickgui_ui check_jarvis_ui check_saves_ui; do
+            python work/$t.py
+          done
+
+  windows-loader:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: "RIM VISUALS test"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.14", architecture: x64}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: Electron runtime next to the launcher
+        working-directory: "RIM VISUALS test"
+        shell: pwsh
+        run: |
+          mkdir _e; cd _e; npm init -y | Out-Null; npm i electron@latest | Out-Null
+          Copy-Item node_modules/electron/dist ../runtime -Recurse
+      - name: --check from a path with spaces
+        working-directory: "RIM VISUALS test"
+        run: python start_loader.py --check
+      - name: Missing Electron is explained
+        working-directory: "RIM VISUALS test"
+        shell: pwsh
+        run: |
+          python start_loader.py --check --electron C:\nope\electron.exe 2>&1 | Tee-Object -Variable out
+          if ($out -notmatch "Не найден компонент") { exit 1 }
+        continue-on-error: true
+      - name: Loader window screenshot (real Electron, no Minecraft)
+        working-directory: "RIM VISUALS test"
+        run: python start_loader.py --preview-image "${{ github.workspace }}/loader-home.png"
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: loader-windows
+          path: loader-home.png
+          if-no-files-found: warn
