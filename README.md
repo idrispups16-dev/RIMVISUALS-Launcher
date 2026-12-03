@@ -2,7 +2,7 @@
 
 Полный стартовый проект для передачи Claude Code. Распакуй архив и открой полученную папку как рабочий каталог. Задание находится в `Промпт-Claude-RIMVISUALS.md`.
 
-- `outputs/RIMVISUALS-Interface/` содержит исходники Windows Loader, ClickGUI, HUD и Jarvis. Текущая точка входа — `overlay.py`. `start_loader.py` и `Start RIMVISUALS.cmd` нужно написать в рамках задания.
+- `outputs/RIMVISUALS-Interface/` содержит исходники Windows Loader, ClickGUI, HUD и Jarvis. Точка входа — `start_loader.py` (двойной клик по `Start RIMVISUALS.cmd` делает то же).
 - `work/build_vanilla_fx.py` и `work/vanilla_fx_*.py` содержат генераторы датапака, моделей и ресурс-паков. Игровой Kill Effect находится здесь.
 - `outputs/RIMVISUALS-Vanilla/` содержит готовые датапак и ресурс-паки для 1.21.11, инструкцию по установке и `Каталог-81.md`.
 - `work/build_rim_catalog.py` пересобирает каталог из локального списка `work/module_registry_81.json`.
@@ -29,3 +29,17 @@ node --test work/check_native_menu_key.cjs work/check_vanilla_bridge.cjs work/ch
 ```
 
 Подготовить локальный тест браузера можно командой `python work/prepare_bridge_ui_fixture.py`. Открой `work/check_jarvis_live.html` с доступом к вложенным локальным страницам. Тестовые пакеты для официального сервера 1.21.11 создаются командами `python work/build_vanilla_fx_test.py` и `python work/check_vanilla_fx_menu.py build/native-menu-test`. Для серверного GameTest нужен отдельный официальный серверный JAR.
+
+## Запуск Loader (Windows, Python 3.14 x64)
+
+Распакуй Electron для Windows x64 целиком в папку `runtime` рядом со `start_loader.py`, затем одной строкой:
+
+```
+py -3.14 start_loader.py
+```
+
+Проверка без запуска: `py -3.14 start_loader.py --check`. Путь к папке может содержать пробелы. Если не хватает компонента, сообщение начинается с «Не найден компонент: …». Диагностика правого Shift пишется в `rimvisuals-diagnostics.log` в папке `.loader-state`.
+
+## Проверки
+
+`python -m unittest discover tests`, `node --test work/*.cjs`, `python work/check_detect.py`, `check_reaper.py`, `check_resource_presets.py`, `check_loader_ui.py`, `check_clickgui_ui.py`, `check_jarvis_ui.py`, `check_saves_ui.py`. UI-проверки идут в Chromium с подменённым хостом. Это не клиент Minecraft. Таблица модулей: `outputs/RIMVISUALS-Vanilla/Таблица-модулей.md`.
