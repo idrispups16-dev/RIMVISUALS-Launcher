@@ -34,7 +34,10 @@ jobs:
         working-directory: "RIM VISUALS test"
         shell: pwsh
         run: |
-          mkdir _e; cd _e; npm init -y | Out-Null; npm i electron@latest | Out-Null
+          mkdir _e; cd _e; npm init -y | Out-Null
+          npm i electron@latest --ignore-scripts
+          node node_modules/electron/install.js
+          Get-ChildItem node_modules/electron/dist | Select-Object -First 5
           Copy-Item node_modules/electron/dist ../runtime -Recurse
       - name: --check from a path with spaces
         working-directory: "RIM VISUALS test"
