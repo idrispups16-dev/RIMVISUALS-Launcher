@@ -1,0 +1,575 @@
+[
+ {
+  "id": "reaper",
+  "name": "Kill Effect",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": [
+   "Жнец",
+   "Фантом",
+   "Хранитель затмения",
+   "Шахед",
+   "Овуляция",
+   "Заточение"
+  ]
+ },
+ {
+  "id": "jump",
+  "name": "JumpCircles",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "hit",
+  "name": "Hit Effect",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "pearl-trails",
+  "name": "Pearl Trails",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "projectile-trails",
+  "name": "Projectile Trails",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "critical-particles",
+  "name": "Critical Particles",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "sharpness-particles",
+  "name": "Sharpness Particles",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "damage-particles",
+  "name": "Damage Particles",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "hit-marker",
+  "name": "Hit Marker",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "damage-tint",
+  "name": "Damage Tint",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "hurt-camera",
+  "name": "Hurt Camera",
+  "category": "visuals",
+  "channel": "Профиль Minecraft (options.txt)",
+  "variants": []
+ },
+ {
+  "id": "sword-trails",
+  "name": "Sword Trails",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "explosion-effects",
+  "name": "Explosion Effects",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "crystal-scale",
+  "name": "Crystal Scale",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "crystal-fade",
+  "name": "Crystal Fade",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "anchor-fade",
+  "name": "Anchor Fade / Scale",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "blood",
+  "name": "BloodHit",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "hit-color",
+  "name": "Hit Color",
+  "category": "visuals",
+  "channel": "Ресурс-пак (экспорт из ClickGUI)",
+  "variants": []
+ },
+ {
+  "id": "mace",
+  "name": "MaceSmash",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "trails",
+  "name": "Trails",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "footprints",
+  "name": "Footprints · Отпечатки",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "snowfall",
+  "name": "Snowfall · Снегопад",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "aurora",
+  "name": "Aurora · Северное сияние",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "particles",
+  "name": "Particles",
+  "category": "visuals",
+  "channel": "Оверлей поверх окна",
+  "variants": []
+ },
+ {
+  "id": "pulse-glow",
+  "name": "Pulse Glow",
+  "category": "visuals",
+  "channel": "Оверлей поверх окна",
+  "variants": []
+ },
+ {
+  "id": "golden-apple-glow",
+  "name": "Golden Apple Glow",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "prediction",
+  "name": "Prediction",
+  "category": "visuals",
+  "channel": "Только предпросмотр",
+  "variants": []
+ },
+ {
+  "id": "block",
+  "name": "Block Overlay",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "hit-box",
+  "name": "HitBox Customizer",
+  "category": "visuals",
+  "channel": "Только предпросмотр",
+  "variants": []
+ },
+ {
+  "id": "visual-hitbox",
+  "name": "Visual Hitbox",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "entity-outline",
+  "name": "Entity Outline",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "target",
+  "name": "Target Highlight",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "target-last",
+  "name": "Target Highlight · Последний удар",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "item-highlighter",
+  "name": "Item Highlighter",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "hands",
+  "name": "CustomHands",
+  "category": "visuals",
+  "channel": "Только предпросмотр",
+  "variants": []
+ },
+ {
+  "id": "hand-color",
+  "name": "Hand Color",
+  "category": "visuals",
+  "channel": "Ресурс-пак (экспорт из ClickGUI)",
+  "variants": []
+ },
+ {
+  "id": "hand-glow",
+  "name": "Hand Glow",
+  "category": "visuals",
+  "channel": "Ресурс-пак (экспорт из ClickGUI)",
+  "variants": []
+ },
+ {
+  "id": "swing",
+  "name": "Swing Animations",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "offhand",
+  "name": "LeftHandItem",
+  "category": "visuals",
+  "channel": "Только предпросмотр",
+  "variants": []
+ },
+ {
+  "id": "rabbit",
+  "name": "CustomModels · Rabbit",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": [
+   "Кролик",
+   "Деревянный странник",
+   "Бирюзовые хвосты",
+   "Аниме-персонаж"
+  ]
+ },
+ {
+  "id": "hat",
+  "name": "China Hat",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "armor",
+  "name": "ArmorColorful",
+  "category": "visuals",
+  "channel": "Только предпросмотр",
+  "variants": []
+ },
+ {
+  "id": "totem",
+  "name": "Totem Fade / Scale",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "totem-world",
+  "name": "Totem Effect · В мире",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "totem-fade",
+  "name": "Totem Fade",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "totem-scale",
+  "name": "Totem Scale",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "tnt-label",
+  "name": "TNT Indicator",
+  "category": "visuals",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "anchor",
+  "name": "Anchor Fade / Scale",
+  "category": "visuals",
+  "channel": "Только предпросмотр",
+  "variants": []
+ },
+ {
+  "id": "crystal",
+  "name": "Crystal Fade / Scale",
+  "category": "visuals",
+  "channel": "Только предпросмотр",
+  "variants": []
+ },
+ {
+  "id": "fog",
+  "name": "Custom Fog",
+  "category": "visuals",
+  "channel": "Ресурс-пак (экспорт из ClickGUI)",
+  "variants": []
+ },
+ {
+  "id": "apple",
+  "name": "AppleIndicator",
+  "category": "interface",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "reticle",
+  "name": "Crosshair",
+  "category": "interface",
+  "channel": "Оверлей поверх окна",
+  "variants": []
+ },
+ {
+  "id": "watermark",
+  "name": "Watermark",
+  "category": "interface",
+  "channel": "Оверлей поверх окна",
+  "variants": []
+ },
+ {
+  "id": "info-hud",
+  "name": "Info HUD",
+  "category": "interface",
+  "channel": "Оверлей поверх окна",
+  "variants": []
+ },
+ {
+  "id": "target-hud",
+  "name": "Target HUD",
+  "category": "interface",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "totem-bar",
+  "name": "Totem Bar",
+  "category": "interface",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "saturation-hud",
+  "name": "Saturation HUD",
+  "category": "interface",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "low-hp",
+  "name": "Low HP",
+  "category": "interface",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "compass",
+  "name": "Compass HUD",
+  "category": "interface",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "tnt-timer",
+  "name": "TNT Timer",
+  "category": "interface",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "xyz-hud",
+  "name": "Координаты XYZ",
+  "category": "interface",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "potion-hud",
+  "name": "Potion HUD",
+  "category": "interface",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "armor-hud",
+  "name": "Armor HUD",
+  "category": "interface",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "inventory-hud",
+  "name": "Inventory HUD",
+  "category": "interface",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "speed-hud",
+  "name": "Speed HUD",
+  "category": "interface",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "cooldowns",
+  "name": "Cooldowns",
+  "category": "interface",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "notifications",
+  "name": "Notifications",
+  "category": "interface",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "local-markers",
+  "name": "Local Markers",
+  "category": "utility",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "shulker-preview",
+  "name": "Shulker Preview",
+  "category": "utility",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "local-friends",
+  "name": "Друзья в мире",
+  "category": "utility",
+  "channel": "Датапак в мире",
+  "variants": []
+ },
+ {
+  "id": "cps-hud",
+  "name": "CPS",
+  "category": "interface",
+  "channel": "Оверлей поверх окна",
+  "variants": []
+ },
+ {
+  "id": "keystrokes-hud",
+  "name": "Keystrokes",
+  "category": "interface",
+  "channel": "Оверлей поверх окна",
+  "variants": []
+ },
+ {
+  "id": "session-hud",
+  "name": "Session Info",
+  "category": "interface",
+  "channel": "Оверлей поверх окна",
+  "variants": []
+ },
+ {
+  "id": "hotkeys-hud",
+  "name": "Assigned Keys HUD",
+  "category": "interface",
+  "channel": "Оверлей поверх окна",
+  "variants": []
+ },
+ {
+  "id": "performance-hud",
+  "name": "Performance Monitor",
+  "category": "interface",
+  "channel": "Оверлей поверх окна",
+  "variants": []
+ },
+ {
+  "id": "performance",
+  "name": "Performance",
+  "category": "utility",
+  "channel": "Оверлей поверх окна",
+  "variants": [
+   "Обычный",
+   "Лёгкий",
+   "Детальный"
+  ]
+ },
+ {
+  "id": "aspect-ratio",
+  "name": "Aspect Ratio",
+  "category": "visuals",
+  "channel": "Оверлей поверх окна",
+  "variants": [
+   "21:9",
+   "16:9",
+   "4:3"
+  ]
+ },
+ {
+  "id": "sound-controller",
+  "name": "Sound Controller",
+  "category": "sound",
+  "channel": "Оверлей поверх окна",
+  "variants": []
+ },
+ {
+  "id": "zoom",
+  "name": "Zoom",
+  "category": "utility",
+  "channel": "Оверлей поверх окна",
+  "variants": []
+ }
+]

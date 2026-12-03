@@ -20,7 +20,7 @@ jobs:
       - run: python -m unittest discover tests
       - run: node --test work/*.cjs
       - run: |
-          for t in check_detect check_reaper check_resource_presets check_loader_ui check_clickgui_ui check_jarvis_ui check_saves_ui; do
+          for t in check_detect check_figures check_figure_previews check_reaper check_resource_presets check_loader_ui check_clickgui_ui check_jarvis_ui check_saves_ui; do
             python work/$t.py
           done
 

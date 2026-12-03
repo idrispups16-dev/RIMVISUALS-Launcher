@@ -31,8 +31,10 @@ WORLD_MODULE_TAGS = (
     'no_totem', 'no_apple', 'no_tnt', 'block_on', 'health_on', 'target_on', 'item_on', 'crit_on',
     'sharpness_on', 'damage_on', 'no_pearl', 'no_projectile', 'totem_hud_on', 'sat_hud_on',
     'low_hp_on', 'compass_on', 'no_tf', 'no_ts', 'tnt_hud_on', 'xyz_hud_on', 'last_focus_on',
-    'hitbox_on', 'outline_on',
+    'hitbox_on', 'outline_on', 'fig_shahed', 'fig_ovulation', 'fig_prison',
 )
+FIGURE_TAGS = ('fig_shahed', 'fig_ovulation', 'fig_prison')
+FIGURE_LABELS = ('Шахед', 'Овуляция', 'Заточение')
 WORLD_MODULE_COMMAND_BASE = 41100
 WORLD_MODULE_STATE_BASE = 65536
 WORLD_MODULE_MAX_MASK = (1 << len(WORLD_MODULE_TAGS)) - 1
@@ -180,6 +182,15 @@ def build_controls(pack):
     for index, label in enumerate(('Жнец', 'Фантом', 'Хранитель затмения'), 1):
         value = 210 + index
         controls.append(f'execute if score @s rv.control matches {value} run scoreboard players set @s rv.death {index}')
+        controls.append(f'execute if score @s rv.control matches {value} run function rimvisuals:controls/fig_clear')
+        styles.append(button(f'Kill Effect · {label}', 'Фигура при следующем убийстве', f'/trigger rv.control set {value}'))
+        kill_actions.append(button(label, 'Выбрать фигуру при убийстве и в предпросмотре', f'/trigger rv.control set {value}'))
+    pack.function('controls/fig_clear', *(f'tag @s remove rv.{tag}' for tag in FIGURE_TAGS))
+    for index, (tag, label) in enumerate(zip(FIGURE_TAGS, FIGURE_LABELS), 4):
+        value = 210 + index
+        pack.function(f'controls/{tag}', 'function rimvisuals:controls/fig_clear', f'tag @s add rv.{tag}',
+                      f'tellraw @s {{"text":"Kill Effect · {label}","color":"gray"}}')
+        controls.append(f'execute if score @s rv.control matches {value} run function rimvisuals:controls/{tag}')
         styles.append(button(f'Kill Effect · {label}', 'Фигура при следующем убийстве', f'/trigger rv.control set {value}'))
         kill_actions.append(button(label, 'Выбрать фигуру при убийстве и в предпросмотре', f'/trigger rv.control set {value}'))
     preview = button('Предпросмотр в мире', 'Закрыть меню и показать выбранную фигуру перед собой', '/trigger rv.control set 220')
@@ -374,6 +385,10 @@ def build_controls(pack):
                   *(f'execute if score #payload rv.var matches {WORLD_MODULE_COMMAND_BASE + index * 2 + int(enabled)} '
                     f'run tag @s {"add" if enabled != tag.startswith("no_") else "remove"} rv.{tag}'
                     for index, tag in enumerate(WORLD_MODULE_TAGS) for enabled in (False, True)),
+                  # Kill Effect figures exclude each other: switching one on switches the other two off.
+                  *(f'execute if score #payload rv.var matches {WORLD_MODULE_COMMAND_BASE + WORLD_MODULE_TAGS.index(tag) * 2 + 1} '
+                    f'run tag @s remove rv.{other}'
+                    for tag in FIGURE_TAGS for other in FIGURE_TAGS if other != tag),
                   'function rimvisuals:controls/encode_world_modules',
                   'scoreboard players operation #config rv.var = #world_modules rv.var',
                   f'scoreboard players add #config rv.var {WORLD_MODULE_STATE_BASE}',

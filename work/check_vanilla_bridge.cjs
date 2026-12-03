@@ -35,12 +35,14 @@ assert.deepEqual(visualEvent("[CHAT] RIMVISUALS FX 1 MOD 3"), {type:"modules",va
 assert.equal(visualEvent("[CHAT] RIMVISUALS FX 1 MOD 16384"), null);
 assert.equal(game.moduleCommand("block",true),41107);
 assert.deepEqual(game.moduleChange(41144),{type:"modules",id:"entity-outline",enabled:false});
-assert.equal(game.moduleChange(41146),null);
+assert.deepEqual(game.moduleChange(41146),{type:"modules",id:"figure-shahed",enabled:false});
+assert.deepEqual(game.moduleChange(41151),{type:"modules",id:"figure-prison",enabled:true});
+assert.equal(game.moduleChange(41152),null);
 assert.equal(game.decodeModules(65536)["totem-world"],false);
 assert.equal(game.decodeModules(65536+1+4194304)["entity-outline"],true);
 assert.equal(game.decodeModules(65536+1+4194304)["totem-world"],true);
 assert.deepEqual(visualEvent("[CHAT] RIMVISUALS FX 1 MODX 4194305"),{type:"modules",value:4259841});
-assert.equal(visualEvent("[CHAT] RIMVISUALS FX 1 MODX 8388608"),null);
+assert.equal(visualEvent("[CHAT] RIMVISUALS FX 1 MODX 67108864"),null);
 assert.equal(visualEvent("[CHAT] RIMVISUALS FX 1 MOD 4194305"),null);
 assert.deepEqual(visualEvent("[CHAT] RIMVISUALS FX 1 HIT 1"), {type:"hit-marker"});
 assert.deepEqual(visualEvent("[CHAT] RIMVISUALS FX 1 DMG 25 120"), {type:"damage-tint",amount:2.5,remaining:12});

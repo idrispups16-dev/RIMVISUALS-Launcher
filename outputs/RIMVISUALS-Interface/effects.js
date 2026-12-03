@@ -497,10 +497,173 @@
     ctx.restore();
   }
 
+  // Previews follow the datapack timelines tick for tick (20 ticks per second).
+  function drawShahed(ctx, age, x, y, scale) {
+    const tick = age * 20;
+    const impact = 15;
+    const position = (t) => {
+      const f = (Math.max(0, Math.min(14, t - 1)) / 13) ** 1.55;
+      return [x - (1 - f) * 190 * scale, y - 28 * scale - (1 - f) * 150 * scale];
+    };
+    const [dx, dy] = [190, 150];
+    const angle = Math.atan2(dy, dx);
+    ctx.save();
+    for (let back = 1; back <= 12; back++) {                    // дымный след по пройденным точкам
+      const t = tick - back;
+      if (t < 1 || t > impact) continue;
+      const [px, py] = position(t);
+      ctx.globalAlpha = Math.max(0, .5 - back * .04);
+      ctx.fillStyle = back < 3 ? "#ffb25a" : "#8d8d8d";
+      ctx.beginPath(); ctx.arc(px - Math.cos(angle) * 16 * scale, py - Math.sin(angle) * 16 * scale, (3 + back * .6) * scale, 0, 7); ctx.fill();
+    }
+    if (tick < impact) {
+      const [px, py] = position(tick);
+      ctx.globalAlpha = 1;
+      ctx.translate(px, py);
+      ctx.rotate(angle + Math.sin(tick * .95) * .12 * (1 - tick / 15));
+      ctx.scale(scale, scale);
+      polygon(ctx, "#5f604f", [[-16, -16], [-14, -19], [-8, -3], [-8, 3], [-14, 19], [-16, 16]]);   // шайбы и задний край
+      polygon(ctx, "#96927c", [[-14, -20], [24, -2], [24, 2], [-14, 20]]);                          // дельта-крыло
+      polygon(ctx, "#76766a", [[-14, -20], [-4, -14], [24, -2], [10, -2]]);
+      polygon(ctx, "#a29e86", [[-19, -2.5], [27, -2.5], [27, 2.5], [-19, 2.5]]);                    // фюзеляж
+      polygon(ctx, "#b03028", [[27, -2], [34, 0], [27, 2]]);                                        // боевая часть
+      ctx.strokeStyle = "#3a3e42"; ctx.lineWidth = 1.6;                                             // винт
+      const spin = tick * 1.2;
+      ctx.beginPath(); ctx.moveTo(-21, Math.sin(spin) * 9); ctx.lineTo(-21, -Math.sin(spin) * 9); ctx.stroke();
+    } else {
+      const since = (tick - impact) / 21;
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      const flash = 1 - step(since, 0, .35);
+      if (flash > 0) { ctx.globalAlpha = flash; ctx.fillStyle = "#ffcf7a"; ctx.beginPath(); ctx.arc(0, -26, 12 + out(step(since, 0, .3)) * 46, 0, 7); ctx.fill(); }
+      const ring = step(since, .05, .6);
+      if (ring > 0 && ring < 1) { ctx.globalAlpha = (1 - ring) * .8; ellipse(ctx, 0, 0, 14 + out(ring) * 80, 5 + out(ring) * 20, "#ff9a3a", 3); }
+      for (let puff = 0; puff < 9; puff++) {                    // дымный столб
+        const life = since * 2.4 - puff * .13;
+        if (life < 0 || life > 1.2) continue;
+        ctx.globalAlpha = Math.max(0, (1 - life / 1.2) * .55);
+        ctx.fillStyle = puff % 3 === 0 ? "#6f6f6f" : "#444";
+        ctx.beginPath(); ctx.arc(Math.sin(puff * 2.1) * 12, -10 - life * 60, 7 + life * 11, 0, 7); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawOvulation(ctx, age, x, y, scale) {
+    const tick = age * 20;
+    const rise = out(step(tick, 1, 11));
+    const beats = [12, 20, 28].reduce((sum, start) => sum + Math.sin(Math.PI * clamp((tick - start) / 5)) * .13, 0);
+    const squeeze = step(tick, 34, 37) * .2;
+    const burst = out(step(tick, 37, 40));
+    const gone = smooth(step(tick, 40, 46));
+    const cy = y - (rise * 70 + 12 + burst * 8) * scale;
+    ctx.save();
+    ctx.translate(x, cy);
+    ctx.scale(scale, scale);
+    const grow = (.1 + .9 * rise) * (1 + beats - squeeze) * (1 + burst * .9);
+    const alpha = 1 - gone;
+    if (tick > 36) {
+      const wave = step(tick, 37, 55);
+      ctx.globalAlpha = (1 - wave) * .8;
+      ellipse(ctx, 0, 82, 20 + out(wave) * 110, 6 + out(wave) * 28, "#f2c777", 2.6);
+    }
+    ctx.globalAlpha = alpha;
+    const halo = 30 * (.8 + burst * 1.9) * (1 + beats * .4);
+    for (let index = 0; index < 14; index++) {                   // корона: кольцо клеток вокруг
+      const a = tick * .16 + index * Math.PI * 2 / 14;
+      ctx.fillStyle = index % 2 ? "#f0c46e" : "#f7ece8";
+      ctx.fillRect(Math.cos(a) * halo - 3, Math.sin(a) * halo * .36 - 3, 6, 6);
+    }
+    const radius = 22 * grow;
+    const shell = ctx.createRadialGradient(-radius * .3, -radius * .3, 2, 0, 0, radius);
+    shell.addColorStop(0, "#fff6f1"); shell.addColorStop(1, "#d9bfc0");
+    ctx.fillStyle = shell; ctx.beginPath(); ctx.arc(0, 0, radius, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#f0c46e"; ctx.lineWidth = 2; ctx.stroke();
+    const core = (8 + Math.sin(Math.PI * clamp((tick - 12) / 4)) * 2 * (tick < 32 ? 1 : 0) + burst * 6) * (1 - gone * .6);
+    ctx.fillStyle = "#e8869f"; ctx.beginPath(); ctx.arc(0, 0, core, 0, 7); ctx.fill();
+    ctx.fillStyle = "#f2c777"; ctx.beginPath(); ctx.arc(0, 0, core * .45, 0, 7); ctx.fill();
+    ctx.globalAlpha = 1;
+    if (tick > 37) {                                             // лепестки и искры после разрыва
+      for (let index = 0; index < 22; index++) {
+        const life = (tick - 37) / 22 - index * .01;
+        if (life < 0 || life > 1) continue;
+        const a = index * 2.399;
+        const r = out(life) * (46 + (index % 5) * 11);
+        ctx.globalAlpha = 1 - life;
+        ctx.fillStyle = index % 3 ? "#f3a6bb" : "#fff1c7";
+        ctx.fillRect(Math.cos(a) * r - 2, Math.sin(a) * r * .8 + life * life * 40 - 2, index % 3 ? 5 : 3, index % 3 ? 3 : 3);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawPrison(ctx, age, x, y, scale) {
+    const tick = age * 20;
+    const arrive = [9, 10, 11, 12, 13, 14];
+    const lift = step(tick, 18, 26) * 9;
+    const spin = .6 + (tick > 18 ? 3.8 * (step(tick, 18, 34) ** 1.35) : 0);
+    const crush = tick >= 34 ? .55 - step(tick, 34, 37) * .38 : tick >= 24 ? 1 - .45 * step(tick, 24, 34) ** 1.4 : 1;
+    const half = 36 * crush;
+    ctx.save();
+    ctx.translate(x, y - (48 + lift) * scale);
+    ctx.scale(scale, scale);
+    if (tick > 36) {
+      const wave = step(tick, 37, 45);
+      ctx.globalAlpha = 1 - wave;
+      ellipse(ctx, 0, 48, 20 + out(wave) * 110, 6 + out(wave) * 28, "#9a78ff", 2.6);
+      for (let index = 0; index < 18; index++) {
+        const a = index * 2.399, r = out(wave) * (30 + (index % 4) * 12);
+        ctx.fillStyle = index % 2 ? "#b9a2ff" : "#ece3ff";
+        ctx.fillRect(Math.cos(a) * r - 2, Math.sin(a) * r * .8 - 2, 4, 4);
+      }
+      ctx.restore();
+      return;
+    }
+    const tilt = .42, cy = Math.cos(spin), sy = Math.sin(spin), ct = Math.cos(tilt), st = Math.sin(tilt);
+    const project = ([px, py, pz]) => {
+      const x1 = px * cy + pz * sy, z1 = -px * sy + pz * cy;
+      return [x1, py * ct - z1 * st, py * st + z1 * ct];
+    };
+    const normals = [[0, 0, 1], [1, 0, 0], [0, 0, -1], [-1, 0, 0], [0, 1, 0], [0, -1, 0]];
+    const faces = normals.map((n, index) => {
+      const fly = 1 - out(step(tick, 1, arrive[index]));
+      const dist = half * (1 + fly * 2.4);
+      const u = n[1] ? [1, 0, 0] : [n[2], 0, -n[0]], v = n[1] ? [0, 0, 1] : [0, 1, 0];
+      const twist = (index % 2 ? 1 : -1) * fly * .7;
+      const rot = (a, b) => [a * Math.cos(twist) - b * Math.sin(twist), a * Math.sin(twist) + b * Math.cos(twist)];
+      const corner = (su, sv, k = 1) => {
+        const [ru, rv] = rot(su * half * k, sv * half * k);
+        return project([n[0] * dist + u[0] * ru + v[0] * rv, n[1] * dist + u[1] * ru + v[1] * rv, n[2] * dist + u[2] * ru + v[2] * rv]);
+      };
+      return {index, n, fly, corner, depth: project([n[0] * dist, n[1] * dist, n[2] * dist])[2]};
+    }).sort((p, q) => p.depth - q.depth);
+    for (const face of faces) {
+      const shade = face.n[1] > 0 ? "#3a2d63" : face.n[1] < 0 ? "#120c22" : "#241b3f";
+      ctx.globalAlpha = 1 - face.fly * .45;
+      const quad = (k, color) => polygon(ctx, color, [face.corner(-1, -1, k), face.corner(1, -1, k), face.corner(1, 1, k), face.corner(-1, 1, k)].map(p => [p[0], p[1]]));
+      quad(1, "#7662a8"); quad(.9, shade);
+      const bar = (w, h, color) => polygon(ctx, color, [face.corner(-w, -h), face.corner(w, -h), face.corner(w, h), face.corner(-w, h)].map(p => [p[0], p[1]]));
+      bar(.09, .62, "#aa82ff"); bar(.62, .09, "#aa82ff"); bar(.2, .2, "#7662a8");
+    }
+    const frame = out(step(tick, 15, 19));
+    if (frame > 0) {                                              // рама печати: двенадцать рёбер
+      ctx.globalAlpha = frame; ctx.strokeStyle = "#b6a0f0"; ctx.lineWidth = 2.6;
+      const k = (1.5 - .5 * frame) * half * 1.03;
+      const pts = [];
+      for (const a of [-1, 1]) for (const b of [-1, 1]) for (const c of [-1, 1]) pts.push(project([a * k, b * k, c * k]));
+      const edges = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+      ctx.beginPath(); for (const [i, j] of edges) { ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[j][0], pts[j][1]); } ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   const effects = {
     reaper: {duration: 2.55, draw: drawReaper},
     sentinel: {duration: 2.60, draw: drawSentinel},
     "eclipse-warden": {duration:2.30, draw:drawEclipseWarden},
+    shahed: {duration:1.85, draw:drawShahed},
+    ovulation: {duration:2.9, draw:drawOvulation},
+    prison: {duration:2.3, draw:drawPrison},
     jump: {duration: 1.12, draw: (...args) => drawRings(...args, 3)},
     hit: {duration: .62, draw: drawBurst},
     "hit-marker": {duration:.24, draw:hitMarker},

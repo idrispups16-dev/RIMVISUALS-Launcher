@@ -24,7 +24,7 @@
     reaper:"kill",totem:"totem",target:"focus","critical-particles":"crit",block:"block","visual-hitbox":"hitbox",
     footprints:"steps",snowfall:"winter",aurora:"winter","anchor-fade":"anchor"};
   const modules = [
-    {id: "reaper", name: "Kill Effect", category: "visuals", description: "Сцена гибели с фигурой и собственной анимацией.", color: "#de4940", variants: [["reaper","Жнец"],["sentinel","Фантом"],["eclipse-warden","Хранитель затмения"]]},
+    {id: "reaper", name: "Kill Effect", category: "visuals", description: "Сцена гибели с фигурой и собственной анимацией.", color: "#de4940", variants: [["reaper","Жнец"],["sentinel","Фантом"],["eclipse-warden","Хранитель затмения"],["shahed","Шахед"],["ovulation","Овуляция"],["prison","Заточение"]]},
     {id: "jump", name: "JumpCircles", category: "visuals", description: "Кольца расходятся от места прыжка и постепенно гаснут.", color: "#bce4d5"},
     {id: "hit", name: "Hit Effect", category: "visuals", description: "Вспышка частиц в точке попадания.", color: "#f1bf79"},
     {id: "pearl-trails", name: "Pearl Trails", category: "visuals", worldMenu:true, description: "След летящего жемчуга."},
@@ -272,11 +272,27 @@
   async function applyGameChanges(changes) {
     if (!gameValues) throw new Error("Сначала свяжи ClickGUI с миром кнопкой в верхней панели.");
     const next = structuredClone(gameValues);
+    let figure = null;
     for (const {id,field,value} of changes) {
       if (!gameSettings.accepts(id,field,value)) throw new Error("Эта настройка пока недоступна в ванильном мире.");
       next[id][field] = value;
+      if (id === "reaper" && field === "variant") figure = value;
     }
-    return requestGame(gameSettings.encode(next));
+    const result = await requestGame(gameSettings.encode(next));
+    if (figure !== null) await applyFigureFlags(figure);
+    return result;
+  }
+
+  // Extra figures are world-module flags; picking any figure sets exactly one of them (or none for the base three).
+  async function applyFigureFlags(figure) {
+    const wanted = Object.fromEntries(gameSettings.extraFigures.map(name => [gameSettings.extraFigureId(name), name === figure]));
+    for (const [id,enabled] of Object.entries(wanted)) {
+      if (moduleValues?.[id] === undefined) {
+        if (enabled) throw new Error("Для этой фигуры нужен актуальный датапак: пересобери и обнови RIMVISUALS-Effects.");
+        continue;
+      }
+      if (moduleValues[id] !== enabled) await requestGame(gameSettings.moduleCommand(id,enabled));
+    }
   }
 
   function readSettings() {
@@ -425,6 +441,7 @@
   function jarvisWorldSettings() {
     if (!gameValues) return null;
     const values = {...settings, ...gameValues};
+    if (values.reaper) values.reaper = {...values.reaper, variant: gameSettings.currentFigure(gameValues, moduleValues)};
     for (const {id} of modules) {
       const flags = gameSettings.isWorldModule(id) ? moduleValues : gameSettings.isAmbience(id) ? ambienceValues : undefined;
       if (flags !== undefined) values[id] = flags ? {enabled:flags[id]} : undefined;
@@ -1052,7 +1069,7 @@
     caption.htmlFor = select.id;
     caption.textContent = field === "color" ? "Цвет" : "Вариант";
     select.replaceChildren(...options.map(([value,label]) => new Option(label,value)));
-    select.value = values[field];
+    select.value = field === "variant" && module.id === "reaper" ? gameSettings.currentFigure(gameValues, moduleValues) : values[field];
     select.addEventListener("change", () => applyGameChanges([{id:module.id,field,value:select.value}]).catch(error => showGameStatus(error.message)));
     row.append(caption,select);
     content.append(row);

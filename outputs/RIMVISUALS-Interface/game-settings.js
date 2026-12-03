@@ -4,6 +4,9 @@
   const effects = ["jump", "blood", "hit", "mace", "reaper", "trails"];
   const models = [null,"rabbit","timber","teal","wanderer"];
   const figures = [null,"reaper","sentinel","eclipse-warden"];
+  // Extra Kill Effect figures are world-module flags in the game, not part of the packed config.
+  const extraFigures = ["shahed","ovulation","prison"];
+  const extraFigureId = name => `figure-${name}`;
   const palettes = [null,"#bce4d5","#ee7947","#9a6ee7"];
   const ambienceBase = 40960;
   const ambienceIds = ["footprints", "snowfall", "aurora"];
@@ -16,7 +19,7 @@
   const worldModuleIds = ["totem-world", "apple", "tnt-label", "block", "target-hud", "target", "item-highlighter",
     "critical-particles", "sharpness-particles", "damage-particles", "pearl-trails", "projectile-trails", "totem-bar",
     "saturation-hud", "low-hp", "compass", "totem-fade", "totem-scale", "tnt-timer", "xyz-hud", "target-last",
-    "visual-hitbox", "entity-outline"];
+    "visual-hitbox", "entity-outline", "figure-shahed", "figure-ovulation", "figure-prison"];
 
   function decodeAmbience(value) {
     if (!Number.isInteger(value) || value < ambienceBase || value > ambienceBase + 7) {
@@ -80,7 +83,7 @@
   function encode(settings) {
     const value = ((1 + Number(settings.rabbit.enabled) + 2 * Number(settings.hat.enabled)) << 13)
       | (models.indexOf(settings.rabbit.variant) << 10)
-      | (figures.indexOf(settings.reaper.variant) << 8)
+      | ((extraFigures.includes(settings.reaper.variant) ? 1 : figures.indexOf(settings.reaper.variant)) << 8)
       | (palettes.indexOf(settings.jump.color) << 6)
       | effects.reduce((flags,id,index) => flags | (Number(!settings[id].enabled) << index), 0);
     decode(value);
@@ -89,11 +92,16 @@
 
   function accepts(id, field, value) {
     if (field === "enabled") return (effects.includes(id) || id === "rabbit" || id === "hat") && typeof value === "boolean";
-    if (field === "variant") return (id === "rabbit" && models.slice(1).includes(value)) || (id === "reaper" && figures.slice(1).includes(value));
+    if (field === "variant") return (id === "rabbit" && models.slice(1).includes(value)) || (id === "reaper" && (figures.slice(1).includes(value) || extraFigures.includes(value)));
     return field === "color" && id === "jump" && palettes.slice(1).includes(value);
   }
 
-  const api = Object.freeze({decode,encode,accepts,palettes,ambienceBase,decodeAmbience,ambienceCommand,ambienceChange,
+  // The figure the game will use: an enabled extra-figure flag wins over the packed config.
+  function currentFigure(settings, modules) {
+    return extraFigures.find(name => modules?.[extraFigureId(name)] === true) ?? settings.reaper.variant;
+  }
+
+  const api = Object.freeze({decode,encode,accepts,extraFigures,extraFigureId,currentFigure,palettes,ambienceBase,decodeAmbience,ambienceCommand,ambienceChange,
     moduleBase,worldModuleBase,decodeModules,moduleCommand,moduleChange,isWorldModule:id => moduleIds.includes(id) || worldModuleIds.includes(id),
     isAmbience:id => ambienceIds.includes(id)});
   if (typeof module === "object" && module.exports) module.exports = api;
